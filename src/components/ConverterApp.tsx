@@ -6,7 +6,9 @@ import {
   createEmptyProject,
   DEFAULT_LIMITS,
   deleteChapter,
+  evaluateCoverResolution,
   fileListToRawInputs,
+  formatAspectRatio,
   getEdgeCaseSampleInputs,
   getStandardSampleInputs,
   imageToDataUri,
@@ -26,6 +28,7 @@ import {
   type EpubProjectState,
   type SupportedLanguage,
 } from '@/lib/epub-engine';
+import { saveCoverHandoffEpub } from '@/lib/epub-cover';
 
 type PreviewTab = 'reader' | 'toc' | 'source';
 type MobileStep = 'files' | 'preview' | 'export';
@@ -1564,6 +1567,28 @@ export default function ConverterApp() {
                           </button>
                         )}
                       </div>
+                      {selectedCoverAsset?.dimensions && (() => {
+                        const dims = selectedCoverAsset.dimensions;
+                        const assessment = evaluateCoverResolution(
+                          dims.width,
+                          dims.height,
+                          dims.width,
+                          dims.height,
+                          1
+                        );
+                        return (
+                          <div className="space-y-1">
+                            <div className="text-[11px] font-medium text-[#515154]">
+                              {formatAspectRatio(dims.width, dims.height)}
+                            </div>
+                            {assessment.warning && (
+                              <p className="rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[10px] leading-snug text-amber-900">
+                                {assessment.warning}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
                       <label className="flex items-center gap-1.5 text-[11px] text-[#515154]">
                         <input
                           type="checkbox"
@@ -1673,6 +1698,19 @@ export default function ConverterApp() {
                 >
                   Download EPUB File
                 </a>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!exportResult.bytes) return;
+                    savePersistedWorkspaceSync(latestWorkspaceRef.current);
+                    await saveCoverHandoffEpub(exportResult.fileName || 'book.epub', exportResult.bytes);
+                    window.location.assign('/epub-cover-converter/?from=converter');
+                  }}
+                  className="btn-tactile mt-2 flex min-h-[40px] w-full items-center justify-center rounded-xl border border-emerald-700/30 bg-white px-4 py-2 text-xs font-semibold text-emerald-950 shadow-2xs hover:border-[#0a84ff] hover:text-[#0a84ff]"
+                >
+                  Edit EPUB Cover →
+                </button>
 
                 <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-emerald-200 pt-3 text-[11px] text-emerald-950">
                   <div>

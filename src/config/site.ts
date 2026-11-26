@@ -4,7 +4,7 @@ export const SITE = {
   baseUrl: 'https://html-to-epub-converter.pages.dev',
   contactEmail: 'mayday0064@gmail.com',
   googleSiteVerification: 'wMz2VDeMwD8R6yiCgJIqFD_wM2wSzrSEauzvCtzKHyw',
-  lastUpdated: '2026-11-18',
+  lastUpdated: '2026-11-26',
   tagline: 'Client-side HTML to EPUB 3 converter for saved web articles and multi-chapter books.',
 } as const;
 
@@ -15,6 +15,7 @@ export interface NavLink {
 
 export const NAV_LINKS: readonly NavLink[] = [
   { href: '/', label: 'Converter' },
+  { href: '/epub-cover-converter/', label: 'Cover Converter' },
   { href: '/how-to-convert-html-to-epub/', label: 'How-To Guide' },
   { href: '/html-to-epub-troubleshooting/', label: 'Troubleshooting' },
   { href: '/about/', label: 'About' },
@@ -24,6 +25,7 @@ export const NAV_LINKS: readonly NavLink[] = [
 
 export const FOOTER_LINKS: readonly NavLink[] = [
   { href: '/', label: 'HTML to EPUB Converter' },
+  { href: '/epub-cover-converter/', label: 'EPUB Cover Converter' },
   { href: '/how-to-convert-html-to-epub/', label: 'How to Convert HTML to EPUB' },
   { href: '/html-to-epub-troubleshooting/', label: 'HTML to EPUB Troubleshooting' },
   { href: '/about/', label: 'About ChapterBind' },

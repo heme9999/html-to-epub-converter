@@ -56,6 +56,30 @@
   input, select, textarea {
     font-size: max(1rem, 1em);
   }
+
+  /* Brand-consistent native form controls with explicit contrast & fallback */
+  body {
+    accent-color: var(--accent);
+  }
+}
+
+@supports not (accent-color: #0a84ff) {
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: #d1d5db;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: var(--accent);
+    cursor: pointer;
+  }
 }
 
 /* Instant tactile pointer-down feedback (Apple Design: Kill Latency) */

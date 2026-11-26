@@ -9,3 +9,4 @@ export * from './epub-builder';
 export * from './project-manager';
 export * from './samples';
 export * from './storage';
+export * from './cover-image';
