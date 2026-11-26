@@ -98,6 +98,18 @@ const faqSchema = {
     </div>
   </section>
 
+  {/* Prevent empty-state flash on reload when a local draft exists */}
+  <script is:inline>
+    try {
+      if (
+        localStorage.getItem('chapterbind_workspace_fallback_v1') ||
+        localStorage.getItem('chapterbind_has_draft_v1') === '1'
+      ) {
+        document.documentElement.dataset.restoringDraft = '1';
+      }
+    } catch {}
+  </script>
+
   {/* Interactive Tool Workspace (Above the Fold) */}
   <ConverterApp client:load />
 

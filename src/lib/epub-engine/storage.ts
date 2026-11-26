@@ -17,6 +17,7 @@ const DB_VERSION = 1;
 const STORE_NAME = 'workspace';
 const RECORD_KEY = 'active_project_v1';
 const LS_FALLBACK_KEY = 'chapterbind_workspace_fallback_v1';
+const LS_HAS_DRAFT_FLAG = 'chapterbind_has_draft_v1';
 
 interface SerializedImageAsset extends Omit<ImageAsset, 'bytes'> {
   bytesBase64: string;
@@ -119,18 +120,42 @@ export function savePersistedWorkspaceSync(
   };
   if (typeof localStorage !== 'undefined') {
     try {
-      const serialized = serializeForStorage(fullPayload);
-      const json = JSON.stringify(serialized);
-      if (json.length < 4_200_000) {
-        localStorage.setItem(LS_FALLBACK_KEY, json);
+      if (fullPayload.project.chapters.length > 0) {
+        localStorage.setItem(LS_HAS_DRAFT_FLAG, '1');
+        const serialized = serializeForStorage(fullPayload);
+        const json = JSON.stringify(serialized);
+        if (json.length < 4_200_000) {
+          localStorage.setItem(LS_FALLBACK_KEY, json);
+        } else {
+          localStorage.removeItem(LS_FALLBACK_KEY);
+        }
       } else {
         localStorage.removeItem(LS_FALLBACK_KEY);
+        localStorage.removeItem(LS_HAS_DRAFT_FLAG);
       }
     } catch {
       // Ignore quota exceeded; IndexedDB still handles large payloads asynchronously
     }
   }
   return fullPayload;
+}
+
+export function hasSavedDraftHint(): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    return Boolean(
+      localStorage.getItem(LS_FALLBACK_KEY) ||
+        localStorage.getItem(LS_HAS_DRAFT_FLAG) === '1'
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function clearDraftRestoringFlag(): void {
+  if (typeof document !== 'undefined') {
+    delete document.documentElement.dataset.restoringDraft;
+  }
 }
 
 /**
@@ -202,9 +227,11 @@ export async function loadPersistedWorkspace(): Promise<PersistedWorkspacePayloa
 }
 
 export async function clearPersistedWorkspace(): Promise<void> {
+  clearDraftRestoringFlag();
   if (typeof localStorage !== 'undefined') {
     try {
       localStorage.removeItem(LS_FALLBACK_KEY);
+      localStorage.removeItem(LS_HAS_DRAFT_FLAG);
     } catch {
       // ignore
     }

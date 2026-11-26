@@ -9,6 +9,7 @@ import {
   encodeSolidAndBandsPng,
   getEdgeCaseSampleInputs,
   getStandardSampleInputs,
+  hasSavedDraftHint,
   importRawFilesIntoProject,
   loadPersistedWorkspace,
   loadPersistedWorkspaceSync,
@@ -403,10 +404,42 @@ describe('EPUB 3 Conversion Engine — 11 Mandatory Scenarios', () => {
     expect(loaded?.project.images[0]?.bytes.length).toBeGreaterThan(0);
     expect(loaded?.previewTab).toBe('toc');
     expect(loaded?.mobileStep).toBe('export');
+    expect(hasSavedDraftHint()).toBe(true);
+
+    // Even when a project exceeds the ~4.2 MB localStorage threshold and falls back to IndexedDB,
+    // the lightweight draft-hint flag remains set so reloads wait for IndexedDB without empty flash.
+    const oversizedProject = {
+      ...project,
+      images: [
+        ...project.images,
+        {
+          id: 'huge-test-img',
+          sourcePath: 'images/huge.png',
+          basename: 'huge.png',
+          epubPath: 'EPUB/images/huge.png',
+          mediaType: 'image/png' as const,
+          bytes: new Uint8Array(3_500_000),
+          size: 3_500_000,
+          dimensions: null,
+          originalFormat: 'png',
+          usedInChapterIds: [],
+          isCoverCandidate: false,
+        },
+      ],
+    };
+    savePersistedWorkspaceSync({
+      project: oversizedProject,
+      activeChapterId: project.chapters[0]!.id,
+      previewTab: 'reader',
+      mobileStep: 'files',
+    });
+    expect(loadPersistedWorkspaceSync()).toBeNull();
+    expect(hasSavedDraftHint()).toBe(true);
 
     await clearPersistedWorkspace();
     const afterClear = await loadPersistedWorkspace();
     expect(afterClear).toBeNull();
     expect(loadPersistedWorkspaceSync()).toBeNull();
+    expect(hasSavedDraftHint()).toBe(false);
   });
 });

@@ -225,12 +225,29 @@ progress.epub-progress::-moz-progress-bar {
 
 .chapter-row-grid {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
   gap: 0.5rem;
 }
 
 .chapter-item-card:has(.chapter-drag-handle:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Pre-hydration draft-restoration shield (prevents empty-workspace paint flash on reload) */
+html[data-restoring-draft="1"] [data-empty-workspace="true"] {
+  display: none !important;
+}
+
+html[data-restoring-draft="1"] [data-telemetry-empty="true"] {
+  display: none !important;
+}
+
+html[data-restoring-draft="1"] [data-restoring-banner="true"] {
+  display: flex !important;
+}
+
+html[data-restoring-draft="1"] [data-telemetry-restoring="true"] {
+  display: inline-flex !important;
 }

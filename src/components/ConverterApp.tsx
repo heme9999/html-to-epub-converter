@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef,
 import {
   attachMissingImageFile,
   buildEpubPackage,
+  clearDraftRestoringFlag,
   clearPersistedWorkspace,
   createEmptyProject,
   DEFAULT_LIMITS,
@@ -11,6 +12,7 @@ import {
   formatAspectRatio,
   getEdgeCaseSampleInputs,
   getStandardSampleInputs,
+  hasSavedDraftHint,
   imageToDataUri,
   importRawFilesIntoProject,
   LANGUAGE_OPTIONS,
@@ -162,6 +164,7 @@ export default function ConverterApp() {
   const [isImporting, setIsImporting] = useState(false);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [hasHydratedStorage, setHasHydratedStorage] = useState(false);
+  const [isRestoringDraft, setIsRestoringDraft] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
   const exportSectionRef = useRef<HTMLDivElement | null>(null);
 
@@ -235,17 +238,34 @@ export default function ConverterApp() {
   // Hydrate synchronously on mount before paint (no async race), then reconcile with IndexedDB
   useLayoutEffect(() => {
     const syncSaved = loadPersistedWorkspaceSync();
+    const hasHint = hasSavedDraftHint();
+
     if (syncSaved && syncSaved.project.chapters.length > 0) {
       applyRestoredWorkspace(syncSaved);
+      clearDraftRestoringFlag();
+      setIsRestoringDraft(false);
+      setHasHydratedStorage(true);
+    } else if (hasHint) {
+      setIsRestoringDraft(true);
+    } else {
+      clearDraftRestoringFlag();
+      setIsRestoringDraft(false);
+      setHasHydratedStorage(true);
     }
-    setHasHydratedStorage(true);
 
     let active = true;
     void loadPersistedWorkspace().then((asyncSaved) => {
-      if (!active || !asyncSaved || asyncSaved.project.chapters.length === 0) return;
-      if (asyncSaved.savedAt > hydratedSavedAtRef.current) {
-        applyRestoredWorkspace(asyncSaved);
+      if (!active) return;
+      if (asyncSaved && asyncSaved.project.chapters.length > 0) {
+        if (asyncSaved.savedAt > hydratedSavedAtRef.current) {
+          applyRestoredWorkspace(asyncSaved);
+        }
+      } else if (hasHint && !(syncSaved && syncSaved.project.chapters.length > 0)) {
+        void clearPersistedWorkspace();
       }
+      clearDraftRestoringFlag();
+      setIsRestoringDraft(false);
+      setHasHydratedStorage(true);
     });
     return () => {
       active = false;
@@ -474,6 +494,8 @@ export default function ConverterApp() {
 
   const handleResetProject = useCallback(() => {
     clearExportOutput();
+    clearDraftRestoringFlag();
+    setIsRestoringDraft(false);
     void clearPersistedWorkspace();
     setDraftSavedAt(null);
     setProject(createEmptyProject());
@@ -508,8 +530,15 @@ export default function ConverterApp() {
   const handleDeleteChapter = useCallback(
     (chapterId: string) => {
       const ch = project.chapters.find((c) => c.id === chapterId);
+      const isLastChapter = project.chapters.length <= 1;
       clearExportOutput();
       setProject((prev) => deleteChapter(prev, chapterId));
+      if (isLastChapter) {
+        clearDraftRestoringFlag();
+        setIsRestoringDraft(false);
+        void clearPersistedWorkspace();
+        setDraftSavedAt(null);
+      }
       if (ch) {
         setAnnounceText(`Removed chapter "${ch.title}".`);
       }
@@ -927,15 +956,32 @@ export default function ConverterApp() {
 
           {/* Live Import Telemetry Pills */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-semibold text-[#1d1d1f]">
-              {project.chapters.length}/{DEFAULT_LIMITS.maxChapterCount} Chapters
+            <span
+              data-telemetry-restoring={project.chapters.length === 0 ? 'true' : undefined}
+              className={`${
+                project.chapters.length === 0 && isRestoringDraft ? 'inline-flex' : 'hidden'
+              } items-center gap-1.5 rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-medium text-[#515154]`}
+            >
+              Restoring saved draft…
             </span>
-            <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-semibold text-[#1d1d1f]">
-              {matchedImagesCount} Matched Image{matchedImagesCount === 1 ? '' : 's'}
-            </span>
-            <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-medium text-[#515154]">
-              {formatBytes(project.totalInputBytes)} / 50 MB
-            </span>
+            <div
+              data-telemetry-empty={project.chapters.length === 0 ? 'true' : undefined}
+              className={
+                project.chapters.length === 0 && isRestoringDraft
+                  ? 'hidden'
+                  : 'flex flex-wrap items-center gap-2'
+              }
+            >
+              <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-semibold text-[#1d1d1f]">
+                {project.chapters.length}/{DEFAULT_LIMITS.maxChapterCount} Chapters
+              </span>
+              <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-semibold text-[#1d1d1f]">
+                {matchedImagesCount} Matched Image{matchedImagesCount === 1 ? '' : 's'}
+              </span>
+              <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-medium text-[#515154]">
+                {formatBytes(project.totalInputBytes)} / 50 MB
+              </span>
+            </div>
             {blockingErrors.length > 0 && (
               <span className="rounded-lg bg-red-100 px-2.5 py-1 font-semibold text-red-800">
                 {blockingErrors.length} Error{blockingErrors.length === 1 ? '' : 's'}
@@ -954,9 +1000,32 @@ export default function ConverterApp() {
           </div>
         </div>
 
-        {/* Empty State Dropzone (Above the fold when no chapters loaded) */}
+        {/* Restoring Draft Placeholder (active pre-hydration via html[data-restoring-draft="1"] or while waiting on IndexedDB) */}
         {project.chapters.length === 0 && (
           <div
+            data-restoring-banner="true"
+            role="status"
+            aria-live="polite"
+            className={`mt-4 ${
+              isRestoringDraft ? 'flex' : 'hidden'
+            } flex-col items-center justify-center rounded-2xl border border-black/10 bg-[#f5f5f7]/70 px-6 py-10 text-center`}
+          >
+            <div className="mx-auto w-full max-w-md space-y-3">
+              <div className="text-sm font-semibold text-[#1d1d1f]">
+                Restoring saved draft…
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 w-full rounded-full bg-black/10" />
+                <div className="mx-auto h-3 w-2/3 rounded-full bg-black/8" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Empty State Dropzone (Above the fold when no chapters loaded and no draft pending) */}
+        {project.chapters.length === 0 && !isRestoringDraft && (
+          <div
+            data-empty-workspace="true"
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingFiles(true);
@@ -1032,7 +1101,7 @@ export default function ConverterApp() {
 
       {/* Main 3-Column Studio Workspace */}
       {project.chapters.length > 0 && (
-        <div className="mt-4 grid grid-cols-1 gap-4 pb-4 lg:grid-cols-[315px_minmax(0,1fr)_335px] lg:items-start lg:pb-0">
+        <div className="mt-4 grid grid-cols-1 gap-4 pb-4 lg:grid-cols-[345px_minmax(0,1fr)_335px] lg:items-start lg:pb-0">
           {/* LEFT COLUMN: Chapters & Assets */}
           <section
             aria-label="Chapters and Local Images"
@@ -1080,6 +1149,7 @@ export default function ConverterApp() {
                 const isSelected = activeChapter?.id === chapter.id;
                 const isDragged = draggingChapterId === chapter.id;
                 const hasMissing = chapter.missingImagePaths.length > 0;
+                const titleRows = Math.min(4, Math.max(1, Math.ceil((chapter.title.length || 1) / 26)));
                 return (
                   <li
                     key={chapter.id}
@@ -1103,71 +1173,85 @@ export default function ConverterApp() {
                         </span>
                       </button>
 
-                      {/* Shrinkable title & filename */}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded bg-black/[0.07] px-1 text-[11px] font-bold text-[#1d1d1f]">
+                      {/* Wrapping full-width title + bottom metadata & controls row */}
+                      <div className="min-w-0 space-y-1.5">
+                        <div className="flex items-start gap-1.5">
+                          <span className="mt-0.5 inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded bg-black/[0.07] px-1 text-[11px] font-bold text-[#1d1d1f]">
                             {idx + 1}
                           </span>
-                          <input
-                            type="text"
+                          <textarea
                             value={chapter.title}
+                            title={chapter.title}
+                            rows={titleRows}
                             aria-label={`Chapter ${idx + 1} title`}
                             onFocus={() => setActiveChapterId(chapter.id)}
-                            onChange={(e) => handleRenameChapter(chapter.id, e.target.value)}
-                            className="w-full min-w-0 rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-xs font-semibold text-[#1d1d1f] focus:border-[#0a84ff] focus:bg-white focus:outline-none"
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            onChange={(e) =>
+                              handleRenameChapter(
+                                chapter.id,
+                                e.target.value.replace(/[\r\n]+/g, ' ')
+                              )
+                            }
+                            className="w-full min-w-0 resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-xs leading-snug font-semibold break-words text-[#1d1d1f] focus:border-[#0a84ff] focus:bg-white focus:outline-none"
                           />
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setActiveChapterId(chapter.id);
-                            setMobileStep('preview');
-                          }}
-                          className="mt-1 flex w-full items-center justify-between gap-2 text-left text-[11px] text-[#6e6e73] hover:text-[#1d1d1f]"
-                        >
-                          <span className="truncate" title={chapter.sourcePath}>
-                            {chapter.sourcePath}
-                          </span>
-                          <span className="shrink-0">
-                            {chapter.wordCount}w
-                            {hasMissing ? ' · !img' : ''}
-                          </span>
-                        </button>
-                      </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveChapterId(chapter.id);
+                              setMobileStep('preview');
+                            }}
+                            className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-[11px] text-[#6e6e73] hover:text-[#1d1d1f]"
+                          >
+                            <span className="truncate" title={chapter.sourcePath}>
+                              {chapter.sourcePath}
+                            </span>
+                            <span className="shrink-0">
+                              {chapter.wordCount}w
+                              {hasMissing ? ' · !img' : ''}
+                            </span>
+                          </button>
 
-                      {/* Explicit Move Up / Down & Delete (essential on mobile & keyboard) */}
-                      <div className="flex items-center gap-0.5">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => moveChapterByOffset(idx, -1)}
-                          aria-label={`Move ${chapter.title} up`}
-                          title="Move up"
-                          className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#515154] hover:bg-black/[0.06] disabled:opacity-30"
-                        >
-                          ↑
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === project.chapters.length - 1}
-                          onClick={() => moveChapterByOffset(idx, 1)}
-                          aria-label={`Move ${chapter.title} down`}
-                          title="Move down"
-                          className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#515154] hover:bg-black/[0.06] disabled:opacity-30"
-                        >
-                          ↓
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteChapter(chapter.id)}
-                          aria-label={`Delete chapter ${chapter.title}`}
-                          title="Delete chapter"
-                          className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#b91c1c] hover:bg-red-50"
-                        >
-                          ×
-                        </button>
+                          {/* Explicit Move Up / Down & Delete (essential on mobile & keyboard) */}
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => moveChapterByOffset(idx, -1)}
+                              aria-label={`Move ${chapter.title} up`}
+                              title="Move up"
+                              className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#515154] hover:bg-black/[0.06] disabled:opacity-30"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === project.chapters.length - 1}
+                              onClick={() => moveChapterByOffset(idx, 1)}
+                              aria-label={`Move ${chapter.title} down`}
+                              title="Move down"
+                              className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#515154] hover:bg-black/[0.06] disabled:opacity-30"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteChapter(chapter.id)}
+                              aria-label={`Delete chapter ${chapter.title}`}
+                              title="Delete chapter"
+                              className="btn-tactile inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-[#b91c1c] hover:bg-red-50"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </li>

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import {
   applyEpubCoverUpdate,
@@ -77,7 +78,49 @@ function main() {
   if (!rn.ok || !rn.epubBytes) throw new Error('No-cover EPUB update failed');
   fs.writeFileSync(path.join(verifyDir, '06-nocover-updated.epub'), rn.epubBytes);
 
-  console.log('Generated cover verification EPUBs in', verifyDir);
+  // 4. Generate 1600x2560 real JPEG artwork via macOS sips and verify all 3 paths with image/jpeg
+  const tmpPng = path.join(verifyDir, 'cover-1600x2560-src.png');
+  const tmpJpg = path.join(verifyDir, 'cover-1600x2560.jpg');
+  fs.writeFileSync(tmpPng, createSampleCoverArtworkPng(1600, 2560, 'emerald'));
+  execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '90', tmpPng, '--out', tmpJpg], {
+    stdio: 'pipe',
+  });
+  const jpgBytes = new Uint8Array(fs.readFileSync(tmpJpg));
+
+  const j3 = applyEpubCoverUpdate({
+    book: parseEpubArchive(s3.fileName, s3.bytes),
+    newCoverBytes: jpgBytes,
+    newCoverMediaType: 'image/jpeg',
+    newCoverWidth: 1600,
+    newCoverHeight: 2560,
+    now: new Date('2026-11-26T12:00:00Z'),
+  });
+  if (!j3.ok || !j3.epubBytes) throw new Error('EPUB 3 JPEG 1600x2560 update failed');
+  fs.writeFileSync(path.join(verifyDir, '07-epub3-jpeg-1600x2560.epub'), j3.epubBytes);
+
+  const j2 = applyEpubCoverUpdate({
+    book: parseEpubArchive(s2.fileName, s2.bytes),
+    newCoverBytes: jpgBytes,
+    newCoverMediaType: 'image/jpeg',
+    newCoverWidth: 1600,
+    newCoverHeight: 2560,
+    now: new Date('2026-11-26T12:00:00Z'),
+  });
+  if (!j2.ok || !j2.epubBytes) throw new Error('EPUB 2 JPEG 1600x2560 update failed');
+  fs.writeFileSync(path.join(verifyDir, '08-epub2-jpeg-1600x2560.epub'), j2.epubBytes);
+
+  const jn = applyEpubCoverUpdate({
+    book: parseEpubArchive(sn.fileName, sn.bytes),
+    newCoverBytes: jpgBytes,
+    newCoverMediaType: 'image/jpeg',
+    newCoverWidth: 1600,
+    newCoverHeight: 2560,
+    now: new Date('2026-11-26T12:00:00Z'),
+  });
+  if (!jn.ok || !jn.epubBytes) throw new Error('No-cover JPEG 1600x2560 update failed');
+  fs.writeFileSync(path.join(verifyDir, '09-nocover-jpeg-1600x2560.epub'), jn.epubBytes);
+
+  console.log('Generated PNG & JPEG (1600x2560) cover verification EPUBs in', verifyDir);
 }
 
 main();
