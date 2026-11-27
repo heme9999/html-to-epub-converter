@@ -4,6 +4,7 @@ import {
   buildEpubPackage,
   clearDraftRestoringFlag,
   clearPersistedWorkspace,
+  convertPastedContentToHtml,
   createEmptyProject,
   DEFAULT_LIMITS,
   deleteChapter,
@@ -24,6 +25,7 @@ import {
   savePersistedWorkspace,
   savePersistedWorkspaceSync,
   serializeChapterToXhtml,
+  setProjectReaderCleanup,
   stripLeadingOrderNumber,
   type BuildEpubResult,
   type ConversionIssue,
@@ -166,6 +168,11 @@ export default function ConverterApp() {
   const [hasHydratedStorage, setHasHydratedStorage] = useState(false);
   const [isRestoringDraft, setIsRestoringDraft] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState<number | null>(null);
+  const [isPasteOpen, setIsPasteOpen] = useState(false);
+  const [pasteTitle, setPasteTitle] = useState('');
+  const [pasteContent, setPasteContent] = useState('');
+  const [pasteKeepRichHtml, setPasteKeepRichHtml] = useState(true);
+  const [pasteError, setPasteError] = useState<string | null>(null);
   const exportSectionRef = useRef<HTMLDivElement | null>(null);
 
   // Form validation & export state
@@ -462,6 +469,43 @@ export default function ConverterApp() {
     },
     [project, activeChapterId, clearExportOutput]
   );
+
+  const handleImportPastedChapter = useCallback(async () => {
+    const html = convertPastedContentToHtml(pasteContent, pasteTitle);
+    if (!html) {
+      setPasteError('Paste an article or HTML snippet before adding a chapter.');
+      return;
+    }
+    setPasteError(null);
+    setIsImporting(true);
+    clearExportOutput();
+    try {
+      const bytes = new TextEncoder().encode(html);
+      const nextIndex = project.chapters.length + 1;
+      const rawFile = {
+        relativePath: `pasted-chapter-${nextIndex}.html`,
+        size: bytes.length,
+        mimeType: 'text/html',
+        bytes,
+      };
+      const nextState = await importRawFilesIntoProject(project, [rawFile], DEFAULT_LIMITS);
+      setProject(nextState);
+      const newest = nextState.chapters[nextState.chapters.length - 1];
+      if (newest) {
+        setActiveChapterId(newest.id);
+      }
+      setIsPasteOpen(false);
+      setPasteTitle('');
+      setPasteContent('');
+      setPreviewTab('reader');
+      setTitleError(null);
+      setAnnounceText(`Added pasted chapter "${newest?.title ?? `Chapter ${nextIndex}`}".`);
+    } catch (err) {
+      setPasteError(err instanceof Error ? err.message : 'Could not import pasted content.');
+    } finally {
+      setIsImporting(false);
+    }
+  }, [pasteContent, pasteTitle, project, clearExportOutput]);
 
   const handleLoadSample = useCallback(
     async (kind: 'standard' | 'edge') => {
@@ -927,20 +971,28 @@ export default function ConverterApp() {
 
             <button
               type="button"
+              aria-expanded={isPasteOpen}
+              onClick={() => {
+                setPasteError(null);
+                setIsPasteOpen((prev) => !prev);
+              }}
+              disabled={isImporting}
+              className={`btn-tactile inline-flex min-h-[42px] items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors disabled:opacity-60 ${
+                isPasteOpen
+                  ? 'border-[#0a84ff] bg-[#0a84ff]/10 text-[#005bb5]'
+                  : 'border-black/15 bg-white text-[#1d1d1f] hover:bg-black/[0.04]'
+              }`}
+            >
+              <span>Paste HTML / Text</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => void handleLoadSample('standard')}
               disabled={isImporting}
               className="btn-tactile inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[#0a84ff]/30 bg-[#0a84ff]/[0.08] px-3.5 py-2 text-sm font-semibold text-[#005bb5] hover:bg-[#0a84ff]/15 disabled:opacity-60"
             >
               <span>Try Sample Book</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleLoadSample('edge')}
-              disabled={isImporting}
-              className="btn-tactile inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-black/10 bg-[#f5f5f7] px-3 py-2 text-xs font-semibold text-[#515154] hover:bg-black/[0.07] disabled:opacity-60"
-            >
-              <span>Diagnostics Demo</span>
             </button>
 
             {project.chapters.length > 0 && (
@@ -1000,6 +1052,109 @@ export default function ConverterApp() {
           </div>
         </div>
 
+        {/* Paste HTML / Article Panel */}
+        {isPasteOpen && (
+          <div className="mt-4 space-y-3 rounded-2xl border border-[#0a84ff]/25 bg-[#f5f5f7]/75 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-bold text-[#1d1d1f]">Paste Article or HTML</h2>
+                <p className="text-xs text-[#515154]">
+                  Copy text directly from a webpage or paste raw HTML markup to add a chapter without saving files first.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPasteOpen(false);
+                  setPasteError(null);
+                }}
+                className="rounded-lg px-2.5 py-1 text-xs font-semibold text-[#515154] hover:bg-black/[0.06]"
+              >
+                Cancel
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label htmlFor="paste-chapter-title" className="mb-1 block text-xs font-semibold text-[#515154]">
+                  Chapter Title (optional)
+                </label>
+                <input
+                  id="paste-chapter-title"
+                  type="text"
+                  value={pasteTitle}
+                  onChange={(e) => setPasteTitle(e.target.value)}
+                  placeholder="Optional chapter title (auto-detected if blank)"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-sm text-[#1d1d1f] focus:border-[#0a84ff] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="paste-chapter-content" className="mb-1 block text-xs font-semibold text-[#515154]">
+                  Article Content or HTML Snippet
+                </label>
+                <textarea
+                  id="paste-chapter-content"
+                  rows={6}
+                  value={pasteContent}
+                  onChange={(e) => {
+                    setPasteError(null);
+                    setPasteContent(e.target.value);
+                  }}
+                  onPaste={(e) => {
+                    if (!pasteKeepRichHtml) return;
+                    const htmlData = e.clipboardData?.getData('text/html') ?? '';
+                    const plainData = e.clipboardData?.getData('text/plain') ?? '';
+                    if (htmlData.trim() && !/^\s*</.test(plainData)) {
+                      e.preventDefault();
+                      const target = e.currentTarget;
+                      const start = target.selectionStart ?? pasteContent.length;
+                      const end = target.selectionEnd ?? pasteContent.length;
+                      setPasteError(null);
+                      setPasteContent(
+                        pasteContent.slice(0, start) + htmlData + pasteContent.slice(end)
+                      );
+                    }
+                  }}
+                  placeholder="Paste copied article text or HTML (e.g. <article><h1>Chapter 1</h1><p>...</p></article>)"
+                  className="w-full rounded-xl border border-black/15 bg-white px-3 py-2 font-mono text-xs leading-relaxed text-[#1d1d1f] focus:border-[#0a84ff] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <label className="flex items-center gap-2 text-xs text-[#515154]">
+                  <input
+                    type="checkbox"
+                    checked={pasteKeepRichHtml}
+                    onChange={(e) => setPasteKeepRichHtml(e.target.checked)}
+                    className="accent-[#0a84ff]"
+                  />
+                  Keep formatting when pasting from web pages
+                </label>
+
+                <button
+                  type="button"
+                  disabled={isImporting}
+                  onClick={() => void handleImportPastedChapter()}
+                  className="btn-tactile inline-flex min-h-[38px] items-center justify-center rounded-xl bg-[#0a84ff] px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-[#0070e0] disabled:opacity-60"
+                >
+                  Add as Chapter
+                </button>
+              </div>
+
+              {pasteError && (
+                <p role="alert" className="text-xs font-medium text-red-700">
+                  {pasteError}
+                </p>
+              )}
+
+              <p className="text-[11px] text-[#6e6e73]">
+                Tip: To include local images inside a webpage, press <code>Ctrl/Cmd+S</code> (<em>Webpage, Complete</em>) in your browser and click <strong>Select Folder</strong>.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* Restoring Draft Placeholder (active pre-hydration via html[data-restoring-draft="1"] or while waiting on IndexedDB) */}
         {project.chapters.length === 0 && (
           <div
@@ -1022,41 +1177,82 @@ export default function ConverterApp() {
           </div>
         )}
 
-        {/* Empty State Dropzone (Above the fold when no chapters loaded and no draft pending) */}
+        {/* Empty State Dropzone + Beginner Workflow Strip (hidden pre-paint when restoring a draft) */}
         {project.chapters.length === 0 && !isRestoringDraft && (
-          <div
-            data-empty-workspace="true"
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDraggingFiles(true);
-            }}
-            onDragLeave={() => setIsDraggingFiles(false)}
-            onDrop={(e) => void handleFileDrop(e)}
-            className={`mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
-              isDraggingFiles
-                ? 'border-[#0a84ff] bg-[#0a84ff]/[0.06]'
-                : 'border-black/15 bg-[#f5f5f7]/60'
-            }`}
-          >
-            <div className="mx-auto max-w-xl space-y-3">
-              <div className="text-base font-bold text-[#1d1d1f] sm:text-lg">
-                Drop HTML files, saved webpage folders, and local images here
+          <div data-empty-workspace="true" className="mt-4 space-y-4">
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDraggingFiles(true);
+              }}
+              onDragLeave={() => setIsDraggingFiles(false)}
+              onDrop={(e) => void handleFileDrop(e)}
+              className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-9 text-center transition-colors ${
+                isDraggingFiles
+                  ? 'border-[#0a84ff] bg-[#0a84ff]/[0.06]'
+                  : 'border-black/15 bg-[#f5f5f7]/60'
+              }`}
+            >
+              <div className="mx-auto max-w-2xl space-y-3">
+                <div className="text-base font-bold text-[#1d1d1f] sm:text-lg">
+                  Drop HTML files, saved webpage folders, and local images here
+                </div>
+                <p className="text-sm leading-relaxed text-[#515154]">
+                  Combine one or multiple <code>.html</code> / <code>.htm</code> files with relative{' '}
+                  <code>JPEG</code> / <code>PNG</code> images (plus auto-converted{' '}
+                  <code>WebP / GIF / BMP</code>). Everything runs inside your browser with zero account sign-up.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2 pt-1 text-xs text-[#6e6e73]">
+                  <span>Max 50 files</span>
+                  <span>·</span>
+                  <span>Max 30 chapters</span>
+                  <span>·</span>
+                  <span>5 MB per HTML</span>
+                  <span>·</span>
+                  <span>10 MB / 16 MP per image</span>
+                  <span>·</span>
+                  <span>50 MB total</span>
+                </div>
               </div>
-              <p className="text-sm leading-relaxed text-[#515154]">
-                Combine one or multiple <code>.html</code> / <code>.htm</code> files with relative{' '}
-                <code>JPEG</code> / <code>PNG</code> images. Files are parsed, sanitized, and zipped
-                inside your browser with zero account sign-up.
-              </p>
-              <div className="flex flex-wrap justify-center gap-2 pt-1 text-xs text-[#6e6e73]">
-                <span>Max 50 files</span>
-                <span>·</span>
-                <span>Max 30 chapters</span>
-                <span>·</span>
-                <span>5 MB per HTML</span>
-                <span>·</span>
-                <span>10 MB / 16 MP per image</span>
-                <span>·</span>
-                <span>50 MB total</span>
+            </div>
+
+            {/* Compact From Browser Tab to E-Reader Strip */}
+            <div className="rounded-2xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold tracking-wide text-[#1d1d1f] uppercase">
+                  From browser tab to e-reader
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <a
+                    href="/how-to-convert-html-to-epub/"
+                    className="font-semibold text-[#0a84ff] hover:underline"
+                  >
+                    Full How-To Guide →
+                  </a>
+                  <button
+                    type="button"
+                    disabled={isImporting}
+                    onClick={() => void handleLoadSample('edge')}
+                    className="font-medium text-[#6e6e73] underline-offset-2 hover:text-[#1d1d1f] hover:underline disabled:opacity-60"
+                  >
+                    Load Diagnostics Demo
+                  </button>
+                </div>
+              </div>
+              <div className="mt-2.5 grid grid-cols-1 gap-2.5 text-xs text-[#515154] md:grid-cols-3">
+                <div className="rounded-xl bg-white/90 px-3 py-2.5">
+                  <span className="font-bold text-[#1d1d1f]">1. Save or Copy:</span> Press{' '}
+                  <code>Ctrl/Cmd+S</code> (<em>Webpage, Complete</em>) to include images, or click{' '}
+                  <strong>Paste HTML / Text</strong> above.
+                </div>
+                <div className="rounded-xl bg-white/90 px-3 py-2.5">
+                  <span className="font-bold text-[#1d1d1f]">2. Import &amp; Clean:</span> Choose{' '}
+                  <strong>Select Folder</strong> or drop files. Page menus, sidebars, cookie banners, and scripts are cleaned automatically.
+                </div>
+                <div className="rounded-xl bg-white/90 px-3 py-2.5">
+                  <span className="font-bold text-[#1d1d1f]">3. Open on E-Reader:</span> Download your <code>.epub</code> and send via{' '}
+                  <strong>Send to Kindle</strong>, double-click for <strong>Apple Books</strong>, or copy to <strong>Kobo / Calibre</strong>.
+                </div>
               </div>
             </div>
           </div>
@@ -1712,6 +1908,39 @@ export default function ConverterApp() {
                   Include Table of Contents page inside reading spine
                 </label>
 
+                <div className="space-y-1">
+                  <label className="flex items-start gap-2 text-xs text-[#515154]">
+                    <input
+                      type="checkbox"
+                      checked={project.readerCleanup ?? true}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        clearExportOutput();
+                        setProject((prev) => setProjectReaderCleanup(prev, checked));
+                        setAnnounceText(
+                          checked
+                            ? 'Enabled reader cleanup for imported HTML chapters.'
+                            : 'Disabled reader cleanup; showing full sanitized HTML.'
+                        );
+                      }}
+                      className="mt-0.5 accent-[#0a84ff]"
+                    />
+                    <span>Clean webpage boilerplate (remove menus, sidebars &amp; cookie banners)</span>
+                  </label>
+                  {(() => {
+                    const removedBlocks = project.chapters.reduce(
+                      (sum, ch) => sum + (ch.strippedStats.boilerplateRemoved ?? 0),
+                      0
+                    );
+                    if (removedBlocks <= 0) return null;
+                    return (
+                      <p className="pl-5 text-[11px] font-medium text-emerald-800">
+                        Reader cleanup removed {removedBlocks} page-chrome block{removedBlocks === 1 ? '' : 's'}.
+                      </p>
+                    );
+                  })()}
+                </div>
+
                 {/* Primary Convert Button */}
                 <div className="pt-1">
                   <button
@@ -1824,6 +2053,27 @@ export default function ConverterApp() {
                     <dd className="font-bold">{exportResult.report.warningsCount}</dd>
                   </div>
                 </dl>
+
+                <div className="mt-3 rounded-xl border border-emerald-200/90 bg-white/85 p-3 text-[11px] leading-relaxed text-emerald-950">
+                  <div className="font-bold">Open on your e-reader</div>
+                  <ul className="mt-1 space-y-0.5 text-emerald-900">
+                    <li>
+                      <strong>Kindle:</strong> Upload via Amazon <em>Send to Kindle</em> (web or app).
+                    </li>
+                    <li>
+                      <strong>Apple Books:</strong> Double-click the <code>.epub</code> on Mac or share to Books on iOS.
+                    </li>
+                    <li>
+                      <strong>Kobo / Calibre:</strong> Copy over USB or import directly into Calibre.
+                    </li>
+                  </ul>
+                  <a
+                    href="/how-to-convert-html-to-epub/"
+                    className="mt-1.5 inline-block font-semibold text-[#0a84ff] hover:underline"
+                  >
+                    Step-by-step transfer guide →
+                  </a>
+                </div>
               </div>
             )}
 
@@ -1907,6 +2157,17 @@ export default function ConverterApp() {
                   </ul>
                 </div>
               )}
+
+              <div className="mt-3 border-t border-black/8 pt-2.5 text-[11px] text-[#6e6e73]">
+                <button
+                  type="button"
+                  disabled={isImporting}
+                  onClick={() => void handleLoadSample('edge')}
+                  className="font-medium text-[#515154] underline-offset-2 hover:text-[#1d1d1f] hover:underline disabled:opacity-60"
+                >
+                  Load Diagnostics Demo (test missing images &amp; unsafe tags)
+                </button>
+              </div>
             </div>
           </section>
         </div>

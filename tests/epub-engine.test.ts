@@ -4,6 +4,7 @@ import {
   attachMissingImageFile,
   buildEpubPackage,
   clearPersistedWorkspace,
+  convertPastedContentToHtml,
   createEmptyProject,
   deleteChapter,
   encodeSolidAndBandsPng,
@@ -13,11 +14,13 @@ import {
   importRawFilesIntoProject,
   loadPersistedWorkspace,
   loadPersistedWorkspaceSync,
+  parseAndSanitizeChapter,
   renameChapter,
   reorderChapter,
   sanitizeRelativePath,
   savePersistedWorkspace,
   savePersistedWorkspaceSync,
+  setProjectReaderCleanup,
   stripLeadingOrderNumber,
   type RawInputFile,
 } from '../src/lib/epub-engine';
@@ -441,5 +444,71 @@ describe('EPUB 3 Conversion Engine — 11 Mandatory Scenarios', () => {
     expect(afterClear).toBeNull();
     expect(loadPersistedWorkspaceSync()).toBeNull();
     expect(hasSavedDraftHint()).toBe(false);
+  });
+
+  it('13. strips webpage chrome with readerCleanup enabled and restores full content when toggled off', async () => {
+    const noisyWebpageHtml = `<!DOCTYPE html>
+      <html>
+        <head><title>Saved Tech Essay</title></head>
+        <body>
+          <header class="site-header"><a href="/">Home</a> · <a href="/news">News</a></header>
+          <nav><ul><li>Menu Item 1</li><li>Menu Item 2</li></ul></nav>
+          <div class="cookie-banner">Accept all cookies before browsing</div>
+          <article>
+            <h1>Main Story Title</h1>
+            <p>This is the primary editorial paragraph that readers actually want on their Kindle or Kobo e-reader. It contains substantial writing and clear narrative structure so reader extraction keeps it cleanly intact.</p>
+            <p>Second paragraph continuing the main story with concrete examples and calm typography.</p>
+          </article>
+          <aside class="sidebar">Sponsored links and newsletter sign-up widget</aside>
+          <div id="disqus-comments">Leave a comment below</div>
+          <footer>Copyright footer 2026</footer>
+        </body>
+      </html>`;
+
+    const cleanResult = parseAndSanitizeChapter({
+      id: 'clean-ch',
+      sourcePath: 'essay.html',
+      rawHtml: noisyWebpageHtml,
+      byteSize: noisyWebpageHtml.length,
+      chapterIndex: 0,
+      images: [],
+      readerCleanup: true,
+    });
+
+    expect(cleanResult.chapter.title).toBe('Main Story Title');
+    expect(cleanResult.chapter.sanitizedBodyHtml).toContain('Main Story Title');
+    expect(cleanResult.chapter.sanitizedBodyHtml).toContain('primary editorial paragraph');
+    expect(cleanResult.chapter.sanitizedBodyHtml).not.toContain('Menu Item 1');
+    expect(cleanResult.chapter.sanitizedBodyHtml).not.toContain('Accept all cookies');
+    expect(cleanResult.chapter.sanitizedBodyHtml).not.toContain('Sponsored links');
+    expect(cleanResult.chapter.sanitizedBodyHtml).not.toContain('Leave a comment');
+    expect(cleanResult.chapter.sanitizedBodyHtml).not.toContain('Copyright footer 2026');
+    expect((cleanResult.chapter.strippedStats.boilerplateRemoved ?? 0)).toBeGreaterThan(0);
+
+    let project = createEmptyProject();
+    project = await importRawFilesIntoProject(project, [makeHtmlFile('essay.html', noisyWebpageHtml)]);
+    expect(project.chapters[0]?.sanitizedBodyHtml).not.toContain('Menu Item 1');
+
+    const rawModeProject = setProjectReaderCleanup(project, false);
+    expect(rawModeProject.readerCleanup).toBe(false);
+    expect(rawModeProject.chapters[0]?.sanitizedBodyHtml).toContain('Menu Item 1');
+    expect(rawModeProject.chapters[0]?.sanitizedBodyHtml).toContain('Copyright footer 2026');
+  });
+
+  it('14. converts plain text and HTML snippets in convertPastedContentToHtml cleanly', () => {
+    const plainHtml = convertPastedContentToHtml(
+      'First paragraph here.\nSecond line inside first.\n\nSecond paragraph here.',
+      'Quick Note Title'
+    );
+    expect(plainHtml).toContain('<h1>Quick Note Title</h1>');
+    expect(plainHtml).toContain('<p>First paragraph here.<br />');
+    expect(plainHtml).toContain('<p>Second paragraph here.</p>');
+
+    const snippetHtml = convertPastedContentToHtml(
+      '<article><h1>Existing Heading</h1><p>Body paragraph</p></article>',
+      'Ignored Fallback Title'
+    );
+    expect(snippetHtml).toContain('<h1>Existing Heading</h1>');
+    expect(snippetHtml).not.toContain('Ignored Fallback Title');
   });
 });

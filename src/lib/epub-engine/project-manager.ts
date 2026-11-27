@@ -47,6 +47,7 @@ export function createEmptyProject(): EpubProjectState {
     totalInputBytes: 0,
     importedFileCount: 0,
     allowMissingImages: false,
+    readerCleanup: true,
   };
 }
 
@@ -293,6 +294,7 @@ export async function importRawFilesIntoProject(
 
   const nextChapters: ChapterItem[] = [];
   const parseIssues: ConversionIssue[] = [];
+  const readerCleanup = currentProject.readerCleanup ?? true;
 
   for (let idx = 0; idx < allRawChapters.length; idx += 1) {
     const item = allRawChapters[idx]!;
@@ -304,6 +306,7 @@ export async function importRawFilesIntoProject(
       chapterIndex: idx,
       images,
       customTitle: item.customTitle,
+      readerCleanup,
     });
     nextChapters.push(chapter);
     parseIssues.push(...chIssues);
@@ -354,6 +357,7 @@ export async function importRawFilesIntoProject(
     totalInputBytes: totalBytes,
     importedFileCount,
     allowMissingImages: currentProject.allowMissingImages,
+    readerCleanup,
   };
 }
 
@@ -480,6 +484,7 @@ export async function attachMissingImageFile(
   const nextImages = [...project.images, newAsset];
   const nextChapters: ChapterItem[] = [];
   const nextParseIssues: ConversionIssue[] = [];
+  const readerCleanup = project.readerCleanup ?? true;
 
   for (let idx = 0; idx < project.chapters.length; idx += 1) {
     const ch = project.chapters[idx]!;
@@ -491,6 +496,7 @@ export async function attachMissingImageFile(
       chapterIndex: idx,
       images: nextImages,
       customTitle: ch.title,
+      readerCleanup,
     });
     nextChapters.push({
       ...chapter,
@@ -505,15 +511,89 @@ export async function attachMissingImageFile(
       i.code !== 'STRIPPED_UNSAFE_CONTENT' &&
       i.code !== 'DUPLICATE_ID_FIXED' &&
       i.code !== 'REMOTE_RESOURCE_BLOCKED' &&
-      i.code !== 'EMPTY_CHAPTER_CONTENT'
+      i.code !== 'EMPTY_CHAPTER_CONTENT' &&
+      i.code !== 'BROKEN_INTERNAL_LINK'
   );
+
+  const linkPreviewResult = rewriteBookLinks(nextChapters);
+  for (const ch of nextChapters) {
+    ch.linkRefs = linkPreviewResult.linkRefsByChapterId[ch.id] ?? [];
+    const rewrittenBody = linkPreviewResult.rewrittenBodiesByChapterId[ch.id];
+    if (rewrittenBody) {
+      ch.previewHtml = buildChapterPreviewHtml(rewrittenBody, nextImages);
+    }
+  }
 
   return {
     ...project,
     images: nextImages,
     chapters: nextChapters,
-    issues: [...importLevelIssues, ...nextParseIssues],
+    issues: [...importLevelIssues, ...nextParseIssues, ...linkPreviewResult.issues],
     totalInputBytes: project.totalInputBytes + bytes.length,
     importedFileCount: project.importedFileCount + 1,
+    readerCleanup,
+  };
+}
+
+/**
+ * Toggles webpage boilerplate cleanup (nav/aside/cookie/footer stripping) and re-parses loaded chapters.
+ */
+export function setProjectReaderCleanup(
+  project: EpubProjectState,
+  enabled: boolean
+): EpubProjectState {
+  const images = project.images.map((img) => ({
+    ...img,
+    usedInChapterIds: [] as string[],
+  }));
+
+  const nextChapters: ChapterItem[] = [];
+  const nextParseIssues: ConversionIssue[] = [];
+
+  for (let idx = 0; idx < project.chapters.length; idx += 1) {
+    const ch = project.chapters[idx]!;
+    const { chapter, issues } = parseAndSanitizeChapter({
+      id: ch.id,
+      sourcePath: ch.sourcePath,
+      rawHtml: ch.rawHtml,
+      byteSize: ch.byteSize,
+      chapterIndex: idx,
+      images,
+      customTitle: ch.title,
+      readerCleanup: enabled,
+    });
+    nextChapters.push(chapter);
+    nextParseIssues.push(...issues);
+  }
+
+  const linkPreviewResult = rewriteBookLinks(nextChapters);
+  for (const ch of nextChapters) {
+    ch.linkRefs = linkPreviewResult.linkRefsByChapterId[ch.id] ?? [];
+    const rewrittenBody = linkPreviewResult.rewrittenBodiesByChapterId[ch.id];
+    if (rewrittenBody) {
+      ch.previewHtml = buildChapterPreviewHtml(rewrittenBody, images);
+    }
+  }
+
+  const importLevelIssues = project.issues.filter(
+    (i) =>
+      i.code === 'LIMIT_FILE_COUNT' ||
+      i.code === 'LIMIT_CHAPTER_COUNT' ||
+      i.code === 'LIMIT_SINGLE_HTML_SIZE' ||
+      i.code === 'LIMIT_SINGLE_IMAGE_SIZE' ||
+      i.code === 'LIMIT_TOTAL_SIZE' ||
+      i.code === 'LIMIT_IMAGE_PIXELS' ||
+      i.code === 'UNSUPPORTED_FILE_TYPE' ||
+      i.code === 'UNSUPPORTED_IMAGE_FORMAT' ||
+      i.code === 'IMAGE_CONVERTED_TO_PNG' ||
+      i.code === 'DUPLICATE_IMAGE_RENAMED'
+  );
+
+  return {
+    ...project,
+    images,
+    chapters: nextChapters,
+    issues: [...importLevelIssues, ...nextParseIssues, ...linkPreviewResult.issues],
+    readerCleanup: enabled,
   };
 }

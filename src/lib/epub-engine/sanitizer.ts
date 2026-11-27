@@ -328,6 +328,72 @@ function normalizeBlockStructure(bodyEl: HTMLElement, doc: Document): void {
   flushPending();
 }
 
+const BOILERPLATE_PATTERN =
+  /(?:^|[-_\s])(cookie|consent|gdpr|newsletter|subscribe|promo|advert|ad-slot|adsbox|sponsor|social-share|share-bar|share-buttons|comments?|disqus|related-posts?|recommended|sidebar|breadcrumb|site-header|site-footer|site-nav|navbar|topbar|menu-bar|paywall)(?:$|[-_\s])/i;
+
+function stripWebpageBoilerplate(body: HTMLElement): number {
+  let removed = 0;
+  const initialTextLen = (body.textContent ?? '').trim().length;
+
+  // 1. Remove semantic chrome containers (<nav>, <aside>, non-quote <footer>, non-article <header> without <h1>)
+  for (const el of Array.from(body.querySelectorAll('nav, aside, footer, header'))) {
+    if (!el.isConnected) continue;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'footer' && el.closest('blockquote')) continue;
+    if (tag === 'header') {
+      if (el.closest('article') || el.querySelector('h1')) continue;
+    }
+    if (el.querySelector('article, main, h1')) continue;
+    const elTextLen = (el.textContent ?? '').trim().length;
+    if (initialTextLen > 120 && elTextLen >= initialTextLen * 0.5) continue;
+    el.remove();
+    removed += 1;
+  }
+
+  // 2. Remove ARIA landmark chrome and explicit cookie/ad/share/comment widgets
+  for (const el of Array.from(body.querySelectorAll('*'))) {
+    if (!el.isConnected) continue;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'body' || tag === 'main' || tag === 'article' || tag === 'h1') continue;
+    const role = (el.getAttribute('role') ?? '').trim().toLowerCase();
+    const isAriaChrome =
+      role === 'navigation' ||
+      role === 'banner' ||
+      role === 'contentinfo' ||
+      role === 'complementary' ||
+      role === 'search' ||
+      el.getAttribute('aria-modal') === 'true';
+
+    const classAndId = `${el.getAttribute('class') ?? ''} ${el.getAttribute('id') ?? ''}`;
+    const isBoilerplateClassOrId = BOILERPLATE_PATTERN.test(classAndId);
+
+    if (!isAriaChrome && !isBoilerplateClassOrId) continue;
+    if (el.querySelector('main, article, h1')) continue;
+    const elTextLen = (el.textContent ?? '').trim().length;
+    if (initialTextLen > 0 && elTextLen >= initialTextLen * 0.4) continue;
+    el.remove();
+    removed += 1;
+  }
+
+  // 3. If a single primary <article> or <main> clearly holds the article text, unwrap surrounding page wrappers
+  const remainingTextLen = (body.textContent ?? '').trim().length;
+  const primaryContainers = Array.from(body.querySelectorAll('article, main')).filter(
+    (node) => !node.parentElement?.closest('article, main')
+  );
+  if (primaryContainers.length === 1 && remainingTextLen > 0) {
+    const primary = primaryContainers[0]!;
+    const primaryLen = (primary.textContent ?? '').trim().length;
+    const primaryHasH1 = Boolean(primary.querySelector('h1'));
+    const bodyHasH1 = Boolean(body.querySelector('h1'));
+    if (primaryLen >= 200 && primaryLen >= remainingTextLen * 0.4 && (primaryHasH1 || !bodyHasH1)) {
+      body.innerHTML = primary.innerHTML;
+      removed += 1;
+    }
+  }
+
+  return removed;
+}
+
 export function parseAndSanitizeChapter(params: {
   id: string;
   sourcePath: string;
@@ -336,8 +402,18 @@ export function parseAndSanitizeChapter(params: {
   chapterIndex: number;
   images: ImageAsset[];
   customTitle?: string;
+  readerCleanup?: boolean;
 }): { chapter: ChapterItem; issues: ConversionIssue[] } {
-  const { id, sourcePath, rawHtml, byteSize, chapterIndex, images, customTitle } = params;
+  const {
+    id,
+    sourcePath,
+    rawHtml,
+    byteSize,
+    chapterIndex,
+    images,
+    customTitle,
+    readerCleanup = true,
+  } = params;
   const cleanSourcePath = sanitizeRelativePath(sourcePath);
   const fileName = getBaseName(cleanSourcePath);
   const epubPath = `chapters/chapter-${String(chapterIndex + 1).padStart(3, '0')}.xhtml`;
@@ -377,18 +453,24 @@ export function parseAndSanitizeChapter(params: {
     }
   }
 
-  // Extract candidate document title from <title> or first heading before stripping
-  const docTitleText = rawDoc.querySelector('title')?.textContent?.trim() ?? '';
-  const firstHeadingText = rawDoc.body?.querySelector('h1, h2')?.textContent?.trim() ?? '';
-  const resolvedTitle =
-    customTitle?.trim() || firstHeadingText || docTitleText || deriveTitleFromFilename(fileName);
-
   // Strip known container/non-book blocks explicitly so their inner text never leaks
   for (const forbiddenTag of FORBIDDEN_CONTAINER_TAGS) {
     for (const node of Array.from(rawDoc.body?.querySelectorAll(forbiddenTag) ?? [])) {
       node.remove();
     }
   }
+
+  // Strip website chrome/navigation/cookie/comment boilerplate when Reader Cleanup is enabled
+  let boilerplateRemoved = 0;
+  if (readerCleanup && rawDoc.body) {
+    boilerplateRemoved = stripWebpageBoilerplate(rawDoc.body);
+  }
+
+  // Extract candidate document title from <title> or first heading after boilerplate cleanup
+  const docTitleText = rawDoc.querySelector('title')?.textContent?.trim() ?? '';
+  const firstHeadingText = rawDoc.body?.querySelector('h1, h2')?.textContent?.trim() ?? '';
+  const resolvedTitle =
+    customTitle?.trim() || firstHeadingText || docTitleText || deriveTitleFromFilename(fileName);
 
   // Remove any remaining inline event handlers and unsafe href/src attributes prior to DOMPurify
   for (const el of Array.from(rawDoc.body?.querySelectorAll('*') ?? [])) {
@@ -616,12 +698,62 @@ export function parseAndSanitizeChapter(params: {
       unsafeUrls,
       remoteStylesOrScripts,
       duplicateIdsFixed,
+      boilerplateRemoved,
     },
     wordCount,
     byteSize,
   };
 
   return { chapter, issues };
+}
+
+function escapeRawHtmlText(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Converts pasted article text or HTML snippets into a standalone HTML document ready for chapter import.
+ */
+export function convertPastedContentToHtml(rawInput: string, titleHint?: string): string {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return '';
+
+  const cleanTitle = titleHint?.trim() ?? '';
+  const hasHtmlMarkup = /<\/?(p|div|h[1-6]|article|section|ul|ol|li|blockquote|pre|table|br|html|body|strong|em|a)\b/i.test(
+    trimmed
+  );
+
+  if (hasHtmlMarkup) {
+    if (!cleanTitle || /<h1\b/i.test(trimmed)) {
+      return trimmed;
+    }
+    const headingTag = `<h1>${escapeRawHtmlText(cleanTitle)}</h1>\n`;
+    const bodyMatch = /<body\b[^>]*>/i.exec(trimmed);
+    if (bodyMatch) {
+      const insertAt = bodyMatch.index + bodyMatch[0].length;
+      return `${trimmed.slice(0, insertAt)}\n${headingTag}${trimmed.slice(insertAt)}`;
+    }
+    return `<!DOCTYPE html><html><head><title>${escapeRawHtmlText(cleanTitle)}</title></head><body>\n${headingTag}${trimmed}\n</body></html>`;
+  }
+
+  const blocks = trimmed
+    .split(/\r?\n\s*\r?\n+/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  const paragraphs = blocks
+    .map((block) => `<p>${escapeRawHtmlText(block).replace(/\r?\n/g, '<br />\n')}</p>`)
+    .join('\n');
+
+  const heading = cleanTitle ? `<h1>${escapeRawHtmlText(cleanTitle)}</h1>\n` : '';
+  return `<!DOCTYPE html><html>${
+    cleanTitle ? `<head><title>${escapeRawHtmlText(cleanTitle)}</title></head>` : ''
+  }<body>\n${heading}${paragraphs}\n</body></html>`;
 }
 
 function tagNeedsTextPreservation(tagName: string): boolean {

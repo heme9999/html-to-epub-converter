@@ -154,6 +154,7 @@ export interface ChapterItem {
     unsafeUrls: number;
     remoteStylesOrScripts: number;
     duplicateIdsFixed: number;
+    boilerplateRemoved?: number;
   };
   wordCount: number;
   byteSize: number;
@@ -179,6 +180,8 @@ export interface EpubProjectState {
   importedFileCount: number;
   /** When user acknowledges missing images so export can continue with text placeholders */
   allowMissingImages: boolean;
+  /** Strips website chrome (nav menus, sidebars, cookie banners, footers) while keeping book content */
+  readerCleanup?: boolean;
 }
 
 export interface EpubBuildReport {

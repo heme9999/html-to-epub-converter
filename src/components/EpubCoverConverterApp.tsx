@@ -539,9 +539,6 @@ export default function EpubCoverConverterApp() {
               <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-medium text-[#1d1d1f]">
                 {formatBytes(book.epubSize)}
               </span>
-              <span className="rounded-lg bg-[#f5f5f7] px-2.5 py-1 font-medium text-[#515154]">
-                {book.entries.size} entries
-              </span>
             </div>
           )}
         </div>
@@ -619,22 +616,31 @@ export default function EpubCoverConverterApp() {
                 </div>
               </div>
 
-              <dl className="mt-3 space-y-1.5 text-xs text-[#515154]">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-[#6e6e73]">OPF Path</dt>
-                  <dd className="truncate font-mono text-[11px] text-[#1d1d1f]" title={book.opfZipPath}>
-                    {book.opfZipPath}
-                  </dd>
-                </div>
-                {book.identifier && (
+              <details className="mt-3 rounded-xl border border-black/8 bg-[#f5f5f7]/60 px-3 py-2 text-xs text-[#515154]">
+                <summary className="cursor-pointer font-semibold text-[#515154] select-none hover:text-[#1d1d1f]">
+                  Technical package details (OPF, ID, {book.entries.size} entries)
+                </summary>
+                <dl className="mt-2 space-y-1.5 border-t border-black/8 pt-2">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#6e6e73]">Identifier</dt>
-                    <dd className="truncate font-mono text-[11px] text-[#1d1d1f]" title={book.identifier}>
-                      {book.identifier}
+                    <dt className="text-[#6e6e73]">Archive Entries</dt>
+                    <dd className="font-mono text-[11px] text-[#1d1d1f]">{book.entries.size}</dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="text-[#6e6e73]">OPF Path</dt>
+                    <dd className="truncate font-mono text-[11px] text-[#1d1d1f]" title={book.opfZipPath}>
+                      {book.opfZipPath}
                     </dd>
                   </div>
-                )}
-              </dl>
+                  {book.identifier && (
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-[#6e6e73]">Identifier</dt>
+                      <dd className="truncate font-mono text-[11px] text-[#1d1d1f]" title={book.identifier}>
+                        {book.identifier}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </details>
 
               {/* Multiple / Conflicting Cover Candidate Picker */}
               {book.coverCandidates.length > 1 && (
