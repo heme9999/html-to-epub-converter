@@ -2,9 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 
-const title = 'About ChapterBind – Standards-Based HTML to EPUB Tool | ChapterBind';
+const title = 'About ChapterBind – Browser-Based EPUB Converter & Maker Studio | ChapterBind';
 const description =
-  'About ChapterBind, a focused browser-based HTML to EPUB 3 converter built for clean reflowable ebooks, local image bundling, and transparent diagnostics.';
+  'About ChapterBind, a browser-based EPUB studio for HTML to EPUB 3 conversion, EPUB to MOBI packaging, EPUB cover editing, and DRM-free AZW3 conversion.';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/about/">
@@ -14,16 +14,17 @@ const description =
 
       <div class="mt-5 space-y-5 text-sm leading-relaxed text-[#515154]">
         <p>
-          <strong>ChapterBind</strong> is a focused HTML to EPUB 3 converter designed for readers who archive long-form web articles for e-ink devices, authors assembling multi-chapter HTML drafts into books, and anyone packaging locally owned HTML documentation for offline reading.
+          <strong>ChapterBind</strong> is a browser-local EPUB converter and ebook maker studio built for readers archiving saved web articles, authors assembling multi-chapter HTML drafts into EPUB 3 books, and owners managing DRM-free EPUB, MOBI, and AZW3 libraries offline.
         </p>
 
         <section>
-          <h2 class="text-lg font-bold text-[#1d1d1f]">Phase 1 Scope &amp; Design Choices</h2>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Supported Tools &amp; Boundaries</h2>
           <ul class="mt-2 list-disc space-y-1.5 pl-5">
-            <li>Converts single or multiple HTML/HTM files and companion local images into valid EPUB 3.0 / 3.3 packages.</li>
-            <li>Prioritizes clean, readable reflowable ebook typography over fragile pixel-by-pixel web layout cloning.</li>
-            <li>Surface clear warnings and explicit limits instead of silently dropping broken images or hanging on oversized files.</li>
-            <li>Does not crawl live URLs, strip DRM, or convert PDF/Word documents.</li>
+            <li><a href="/html-to-epub/" class="font-semibold text-[#0a84ff] hover:underline">HTML to EPUB Converter</a>: packages HTML chapters, pasted articles, and local images into valid EPUB 3.0 / 3.3 books.</li>
+            <li><a href="/epub-to-mobi/" class="font-semibold text-[#0a84ff] hover:underline">EPUB to MOBI Converter</a>: unpacks EPUB 2/3 locally and builds PalmDOC LZ77 compressed MOBI 6 containers.</li>
+            <li><a href="/epub-cover-converter/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Converter</a>: inspects, extracts lossless artwork, crops/fits, replaces, or adds covers on existing EPUB files.</li>
+            <li><a href="/azw3-converter/" class="font-semibold text-[#0a84ff] hover:underline">AZW3 Converter</a>: converts DRM-free Kindle AZW3/KF8 and MOBI files into EPUB 3, MOBI, or clean standalone HTML.</li>
+            <li>Does not crawl live URLs, strip or bypass DRM, or convert fixed-layout PDF/Word documents.</li>
           </ul>
         </section>
 

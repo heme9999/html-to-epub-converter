@@ -32,7 +32,11 @@ import {
   type EpubProjectState,
   type SupportedLanguage,
 } from '@/lib/epub-engine';
-import { saveCoverHandoffEpub } from '@/lib/epub-cover';
+import {
+  consumeToolHandoffFile,
+  saveCoverHandoffEpub,
+  saveToolHandoffFile,
+} from '@/lib/epub-cover';
 
 type PreviewTab = 'reader' | 'toc' | 'source';
 type MobileStep = 'files' | 'preview' | 'export';
@@ -278,6 +282,38 @@ export default function ConverterApp() {
       active = false;
     };
   }, [applyRestoredWorkspace]);
+
+  // Consume incoming HTML handoff when a user drops an .html file on the homepage / Studio Hub
+  useEffect(() => {
+    if (typeof window === 'undefined' || !hasHydratedStorage) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('from') !== 'hub') return;
+
+    let active = true;
+    void consumeToolHandoffFile('html-to-epub').then(async (payload) => {
+      if (!active || !payload) return;
+      const next = await importRawFilesIntoProject(
+        latestWorkspaceRef.current.project,
+        [
+          {
+            relativePath: payload.fileName,
+            size: payload.bytes.length,
+            mimeType: payload.mimeType || 'text/html',
+            bytes: payload.bytes,
+          },
+        ],
+        DEFAULT_LIMITS
+      );
+      if (!active) return;
+      setProject(next);
+      const newest = next.chapters[next.chapters.length - 1];
+      if (newest) setActiveChapterId(newest.id);
+      setAnnounceText(`Imported "${payload.fileName}" from ChapterBind EPUB Studio.`);
+    });
+    return () => {
+      active = false;
+    };
+  }, [hasHydratedStorage]);
 
   // Persist synchronously on every edit (0ms debounce) + update IndexedDB in background
   useEffect(() => {
@@ -2012,18 +2048,37 @@ export default function ConverterApp() {
                   Download EPUB File
                 </a>
 
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!exportResult.bytes) return;
-                    savePersistedWorkspaceSync(latestWorkspaceRef.current);
-                    await saveCoverHandoffEpub(exportResult.fileName || 'book.epub', exportResult.bytes);
-                    window.location.assign('/epub-cover-converter/?from=converter');
-                  }}
-                  className="btn-tactile mt-2 flex min-h-[40px] w-full items-center justify-center rounded-xl border border-emerald-700/30 bg-white px-4 py-2 text-xs font-semibold text-emerald-950 shadow-2xs hover:border-[#0a84ff] hover:text-[#0a84ff]"
-                >
-                  Edit EPUB Cover →
-                </button>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!exportResult.bytes) return;
+                      savePersistedWorkspaceSync(latestWorkspaceRef.current);
+                      await saveCoverHandoffEpub(exportResult.fileName || 'book.epub', exportResult.bytes);
+                      window.location.assign('/epub-cover-converter/?from=converter');
+                    }}
+                    className="btn-tactile flex min-h-[40px] w-full items-center justify-center rounded-xl border border-emerald-700/30 bg-white px-3 py-2 text-xs font-semibold text-emerald-950 shadow-2xs hover:border-[#0a84ff] hover:text-[#0a84ff]"
+                  >
+                    Edit EPUB Cover →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!exportResult.bytes) return;
+                      savePersistedWorkspaceSync(latestWorkspaceRef.current);
+                      await saveToolHandoffFile(
+                        'epub-to-mobi',
+                        exportResult.fileName || 'book.epub',
+                        exportResult.bytes,
+                        'application/epub+zip'
+                      );
+                      window.location.assign('/epub-to-mobi/?from=converter');
+                    }}
+                    className="btn-tactile flex min-h-[40px] w-full items-center justify-center rounded-xl border border-emerald-700/30 bg-white px-3 py-2 text-xs font-semibold text-emerald-950 shadow-2xs hover:border-[#0a84ff] hover:text-[#0a84ff]"
+                  >
+                    Convert to MOBI →
+                  </button>
+                </div>
 
                 <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-emerald-200 pt-3 text-[11px] text-emerald-950">
                   <div>

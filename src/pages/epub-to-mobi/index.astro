@@ -1,0 +1,226 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EpubToMobiApp from '@/components/EpubToMobiApp';
+import { SITE } from '@/config/site';
+
+const pageTitle = 'EPUB to MOBI Converter – Free Browser Ebook Tool | ChapterBind';
+const pageDescription =
+  'Convert DRM-free EPUB 2 and EPUB 3 files to PalmDOC/MOBI 6 directly in your browser. Preserves chapters, inline Table of Contents, metadata, cover image, and chapter illustrations with zero uploads.';
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'ChapterBind EPUB to MOBI Converter',
+  url: `${SITE.baseUrl}/epub-to-mobi/`,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+  description: pageDescription,
+  featureList: [
+    'Unpack DRM-free EPUB 2 and EPUB 3 packages locally in your browser',
+    'Rebuild PalmDB / PalmDOC LZ77 compressed MOBI 6 files with EXTH metadata',
+    'Preserve book title, author, language, cover artwork, and embedded chapter images',
+    'Generate clickable inline Table of Contents with exact byte-offset filepos links',
+    'Run in-browser PalmDB header and PalmDOC decompression round-trip checks before download',
+  ],
+};
+
+const faqItems = [
+  {
+    q: 'Are my EPUB files uploaded to a conversion server?',
+    a: 'No. EPUB ZIP unpacking, chapter sanitization, image packaging, PalmDOC LZ77 compression, and MOBI 6 binary assembly all run inside your browser tab.',
+  },
+  {
+    q: 'Should I use MOBI or EPUB for Amazon Send to Kindle?',
+    a: 'Amazon’s online Send to Kindle service prefers standard EPUB files. Use EPUB to MOBI mainly when sideloading ebooks over USB onto older Kindle devices, legacy e-ink firmware, or Mobipocket-compatible apps.',
+  },
+  {
+    q: 'Does ChapterBind preserve my EPUB cover image and chapter illustrations?',
+    a: 'Yes. JPEG and PNG cover and chapter images are embedded as native MOBI image records with EXTH CoverOffset metadata. WebP, GIF, and BMP images convert to PNG automatically in supported browsers.',
+  },
+  {
+    q: 'Can this tool convert DRM-protected EPUB files to MOBI?',
+    a: 'No. ChapterBind inspects META-INF/encryption.xml upfront. Font obfuscation is tolerated, while DRM-protected EPUBs are declined cleanly without attempting decryption.',
+  },
+  {
+    q: 'What is the difference between PalmDOC compression and uncompressed MOBI?',
+    a: 'PalmDOC LZ77 compression (enabled by default) shrinks text records substantially while staying compatible with every MOBI reader. You can turn it off if you want uncompressed UTF-8 text records for debugging.',
+  },
+  {
+    q: 'Can I edit the EPUB cover before converting to MOBI?',
+    a: 'Yes. Once your EPUB is loaded, click "Open Cover Converter →" to crop, pad, or swap the cover image, then convert the updated EPUB into MOBI.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath="/epub-to-mobi/"
+  structuredData={[webAppSchema, faqSchema]}
+>
+  <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-1 text-xs font-semibold text-[#6e6e73]">
+          <a href="/" class="hover:text-[#0a84ff] hover:underline">ChapterBind EPUB Studio</a>
+          <span aria-hidden="true" class="mx-1.5">/</span>
+          <span class="text-[#1d1d1f]">EPUB to MOBI</span>
+        </div>
+        <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
+          EPUB to MOBI Converter
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
+          Unpack a DRM-free EPUB 2 or EPUB 3 file and reassemble a standard PalmDOC/MOBI 6 ebook with Table of Contents, metadata, cover art, and chapter images—100% locally in your browser.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs text-[#6e6e73]">
+        <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
+          PalmDOC LZ77 · MOBI 6
+        </span>
+        <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
+          Zero server uploads
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Interactive EPUB to MOBI Converter Workspace" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+    <EpubToMobiApp client:load />
+  </section>
+
+  <div class="mx-auto max-w-7xl space-y-10 px-4 pt-4 pb-12 sm:px-6">
+    {/* 3-Step Guide */}
+    <section aria-labelledby="mobi-steps-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="mobi-steps-heading" class="text-2xl font-bold text-[#1d1d1f]">
+        How to Convert EPUB to MOBI in 3 Steps
+      </h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 1</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Upload Your EPUB</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+            Select any local DRM-free <code>.epub</code> file (or click one of the three built-in sample books) to read its OPF spine, chapters, and cover art locally.
+          </p>
+        </div>
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 2</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Review Title, TOC &amp; Options</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+            Adjust book title, author, or language locale, and keep inline clickable TOC and PalmDOC LZ77 compression enabled for clean navigation and compact size.
+          </p>
+        </div>
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 3</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Verify &amp; Download .mobi</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+            Click <strong>Convert to MOBI</strong> to pack PalmDB + EXTH + image records, review the built-in round-trip binary check, and copy the downloaded <code>.mobi</code> file via USB.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    {/* Limits & Scope */}
+    <section aria-labelledby="mobi-limits-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="mobi-limits-heading" class="text-xl font-bold text-[#1d1d1f]">
+        Supported Specs, Limits &amp; Compatibility Notes
+      </h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-black/10 text-[#6e6e73]">
+              <th class="py-2.5 pr-4 font-semibold">Rule / Spec</th>
+              <th class="py-2.5 font-semibold">Behavior</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/8 text-[#1d1d1f]">
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Input Size Limits</td>
+              <td class="py-2.5">Max 50 MB EPUB · 150 MB unpacked · 2,000 ZIP entries</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Output Binary Spec</td>
+              <td class="py-2.5">PalmDB (<code>BOOK</code>/<code>MOBI</code>) · MOBI 6 UTF-8 (65001) · EXTH metadata · PalmDOC LZ77</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">DRM Policy</td>
+              <td class="py-2.5">DRM-free EPUBs only; encrypted chapter/OPF books are cleanly declined</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Modern Kindle Tip</td>
+              <td class="py-2.5">For Amazon’s online <em>Send to Kindle</em>, send your <code>.epub</code> directly; use <code>.mobi</code> for older USB-sideloaded devices</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {/* FAQ */}
+    <section aria-labelledby="mobi-faq-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="mobi-faq-heading" class="text-2xl font-bold text-[#1d1d1f]">
+        EPUB to MOBI FAQ
+      </h2>
+      <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+        {faqItems.map((item) => (
+          <article class="rounded-xl border border-black/8 bg-[#f5f5f7]/50 p-4">
+            <h3 class="text-sm font-bold text-[#1d1d1f]">{item.q}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">{item.a}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {/* Companion Tools */}
+    <section aria-labelledby="mobi-links-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="mobi-links-heading" class="text-xl font-bold text-[#1d1d1f]">
+        More ChapterBind EPUB Tools
+      </h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <a
+          href="/html-to-epub/"
+          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
+        >
+          <div class="text-sm font-bold text-[#0a84ff]">HTML to EPUB Converter →</div>
+          <p class="mt-1 text-xs text-[#515154]">
+            Merge HTML chapters, saved webpage folders, or pasted text into a clean EPUB 3 ebook.
+          </p>
+        </a>
+        <a
+          href="/epub-cover-converter/"
+          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
+        >
+          <div class="text-sm font-bold text-[#0a84ff]">EPUB Cover Converter →</div>
+          <p class="mt-1 text-xs text-[#515154]">
+            Replace or add a cover on an existing EPUB 2 or EPUB 3 book before converting.
+          </p>
+        </a>
+        <a
+          href="/azw3-converter/"
+          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
+        >
+          <div class="text-sm font-bold text-[#0a84ff]">AZW3 Converter →</div>
+          <p class="mt-1 text-xs text-[#515154]">
+            Convert DRM-free Kindle AZW3, KF8, or MOBI ebooks back to EPUB 3 or clean HTML.
+          </p>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

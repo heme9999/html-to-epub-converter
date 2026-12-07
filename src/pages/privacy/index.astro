@@ -2,9 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 
-const title = 'Privacy Policy – In-Browser HTML to EPUB Processing | ChapterBind';
+const title = 'Privacy Policy – In-Browser EPUB & Ebook Processing | ChapterBind';
 const description =
-  'Learn how ChapterBind processes HTML files and images locally in your browser without file uploads, user accounts, or server storage.';
+  'Learn how ChapterBind processes HTML, EPUB, MOBI, AZW3, and cover image files locally in your browser without file uploads, user accounts, or server storage.';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/privacy/">
@@ -19,7 +19,7 @@ const description =
         <section>
           <h2 class="text-lg font-bold text-[#1d1d1f]">In-Browser File Processing</h2>
           <p class="mt-1.5">
-            ChapterBind runs HTML parsing, sanitization, image matching, and EPUB 3 ZIP creation directly inside your browser using JavaScript. Your uploaded HTML documents, local images, book metadata, and generated EPUB files are never sent to an external conversion server.
+            ChapterBind runs HTML parsing, sanitization, image matching, EPUB 3 ZIP creation, EPUB cover framing, PalmDOC/MOBI packing, and DRM-free AZW3/KF8 parsing directly inside your browser using JavaScript. Your selected documents, images, book metadata, and converted ebooks are never sent to an external conversion server.
           </p>
         </section>
 

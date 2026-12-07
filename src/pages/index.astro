@@ -1,16 +1,55 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ConverterApp from '@/components/ConverterApp';
+import EpubStudioHub from '@/components/EpubStudioHub';
 import { SITE } from '@/config/site';
 
-const pageTitle = 'HTML to EPUB Converter – Merge Chapters Online | ChapterBind';
+const pageTitle = 'EPUB Converter & Ebook Maker – Free Online EPUB Tools | ChapterBind';
 const pageDescription =
-  'Convert single or multiple HTML files and local images into a reflowable EPUB 3 ebook in your browser. Reorder chapters, preview TOC, and download free.';
+  'Convert, build, and customize EPUB ebooks directly in your browser. Merge HTML to EPUB 3, convert EPUB to MOBI, edit EPUB covers, and convert DRM-free AZW3/KF8 files with zero uploads.';
+
+const tools = [
+  {
+    href: '/html-to-epub/',
+    badge: 'EPUB Maker',
+    title: 'HTML to EPUB Converter',
+    summary:
+      'Turn single or multiple HTML files, saved webpage folders, or pasted articles into a clean, reflowable EPUB 3 book with Table of Contents and cover art.',
+    highlights: ['Merge up to 30 chapters', 'Reader boilerplate cleanup', 'Local JPEG/PNG/WebP images'],
+    cta: 'Open HTML to EPUB →',
+  },
+  {
+    href: '/epub-to-mobi/',
+    badge: 'Kindle Format',
+    title: 'EPUB to MOBI Converter',
+    summary:
+      'Unpack EPUB 2 or EPUB 3 in your browser and rebuild a genuine PalmDOC/MOBI 6 file with clickable TOC, chapters, metadata, and cover image.',
+    highlights: ['PalmDOC LZ77 compression', 'Preserves cover & chapter images', 'In-browser binary verification'],
+    cta: 'Open EPUB to MOBI →',
+  },
+  {
+    href: '/epub-cover-converter/',
+    badge: 'Cover Editor',
+    title: 'EPUB Cover Converter',
+    summary:
+      'Replace an existing cover or add a missing cover to any EPUB 2 or EPUB 3 ebook without touching chapter text, fonts, or reading order.',
+    highlights: ['Lossless original cover extract', 'Contain (Fit) & Cover (Fill) framing', 'Preserves OPF & spine cleanly'],
+    cta: 'Open Cover Converter →',
+  },
+  {
+    href: '/azw3-converter/',
+    badge: 'Kindle to EPUB',
+    title: 'AZW3 Converter',
+    summary:
+      'Convert DRM-free Kindle AZW3, KF8, and MOBI files into standards-compliant EPUB 3, legacy MOBI, or clean standalone HTML right in your browser.',
+    highlights: ['AZW3 / KF8 / MOBI input', 'Export to EPUB 3, MOBI, or HTML', 'Explicit DRM-free check'],
+    cta: 'Open AZW3 Converter →',
+  },
+] as const;
 
 const webAppSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
-  name: 'ChapterBind HTML to EPUB Converter',
+  name: 'ChapterBind EPUB Converter & Ebook Maker Studio',
   url: `${SITE.baseUrl}/`,
   applicationCategory: 'UtilitiesApplication',
   operatingSystem: 'Any',
@@ -21,38 +60,50 @@ const webAppSchema = {
   },
   description: pageDescription,
   featureList: [
-    'Convert single or multiple HTML/HTM files into a reflowable EPUB 3 ebook',
-    'Import companion folders and match relative JPEG/PNG local images',
-    'Reorder, rename, and remove chapters with drag-and-drop or up/down buttons',
-    'Edit book title, author, language, and cover image with live TOC preview',
-    'Sanitize untrusted scripts, forms, iframes, and inline event handlers in browser',
+    'Build EPUB 3 ebooks from HTML files, saved webpage folders, and pasted articles',
+    'Convert EPUB 2 and EPUB 3 books into PalmDOC/MOBI 6 files locally in browser',
+    'Replace, frame, extract, or add cover images on existing EPUB 2 and EPUB 3 files',
+    'Convert DRM-free Kindle AZW3 / KF8 and MOBI files into EPUB 3, MOBI, or standalone HTML',
   ],
+};
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'ChapterBind Online EPUB Tools',
+  itemListElement: tools.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: tool.title,
+    url: `${SITE.baseUrl}${tool.href}`,
+    description: tool.summary,
+  })),
 };
 
 const faqItems = [
   {
-    q: 'Can I merge multiple HTML files into one EPUB book?',
-    a: 'Yes. Select multiple .html or .htm files—or an entire saved folder—and arrange them in the left chapter panel. Each file becomes a separate XHTML chapter in the EPUB 3 spine and Table of Contents.',
+    q: 'What can I do with the ChapterBind EPUB Converter & Ebook Maker?',
+    a: 'ChapterBind is a browser-local EPUB studio with four focused tools: build EPUB 3 books from HTML files or pasted articles, convert EPUB to legacy MOBI, replace or add EPUB covers, and convert DRM-free Kindle AZW3/KF8/MOBI files to EPUB 3, MOBI, or HTML.',
   },
   {
-    q: 'How do local images inside saved web pages get packaged?',
-    a: 'When you select both the HTML file and its companion image folder, ChapterBind matches relative <img src="..."> paths against your imported JPEG and PNG files, bundles them into EPUB/images/, and rewrites links cleanly.',
+    q: 'Are my books, manuscripts, or images uploaded to a server?',
+    a: 'No. Every parser, image processor, ZIP packager, and PalmDOC/MOBI encoder runs locally inside your browser tab. You do not need an account, and your files never leave your device.',
   },
   {
-    q: 'Are my HTML files or images uploaded to a server?',
-    a: 'No. HTML parsing, DOM sanitization, image matching, and EPUB ZIP packaging run inside your browser tab. You can confirm zero file uploads in your browser Network inspector during conversion.',
+    q: 'Should I use EPUB or MOBI for modern Kindle e-readers?',
+    a: 'Modern Kindle apps and Amazon’s Send to Kindle service prefer EPUB 3 files. Use our HTML to EPUB or AZW3 to EPUB tools for Send to Kindle, Apple Books, and Kobo—and use EPUB to MOBI when sideloading via USB onto older Kindle hardware or legacy readers.',
   },
   {
-    q: 'Why does the converted EPUB look simpler than the original webpage?',
-    a: 'Web pages rely on fixed-pixel sidebars, JavaScript widgets, and external CSS that break on e-ink screens. ChapterBind targets clean, reflowable EPUB 3 typography so text wraps comfortably across font sizes.',
+    q: 'Can ChapterBind unlock or convert DRM-protected Kindle or EPUB books?',
+    a: 'No. ChapterBind checks encryption headers upfront and cleanly declines DRM-protected books. It only converts DRM-free ebooks, personal drafts, saved articles, and books you have the right to process.',
   },
   {
-    q: 'What happens if an image is missing or a link points to an unimported page?',
-    a: 'Missing local images and unresolved internal HTML links appear as non-blocking warnings. You can attach the missing image inline before export or continue with readable fallback text.',
+    q: 'Can I chain tools together—for example, make an EPUB and then refine its cover or export MOBI?',
+    a: 'Yes. After building an EPUB 3 in HTML to EPUB (or converting from AZW3), click "Edit EPUB Cover →" or "Convert to MOBI →" on the export card to pass your file directly to the next tool in your browser.',
   },
   {
-    q: 'Which image formats and file limits apply in Phase 1?',
-    a: 'JPEG and PNG images are packaged directly; WebP, GIF, and BMP images are converted to PNG in supported browsers. Limits are 50 total files, 30 chapters, 5 MB per HTML file, 10 MB / 16 MP per image, and 50 MB total.',
+    q: 'Do you support PDF to EPUB conversion?',
+    a: 'Not yet. Fixed-layout PDF extraction requires heavy OCR/column reconstruction and often produces broken reflowable text. ChapterBind currently focuses on structured ebook formats (HTML, EPUB 2/3, MOBI, and DRM-free AZW3/KF8) where chapter fidelity stays high.',
   },
 ];
 
@@ -74,234 +125,160 @@ const faqSchema = {
   title={pageTitle}
   description={pageDescription}
   canonicalPath="/"
-  structuredData={[webAppSchema, faqSchema]}
+  structuredData={[webAppSchema, itemListSchema, faqSchema]}
 >
-  {/* Compact Above-the-Fold Hero */}
-  <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
-    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
-          HTML to EPUB Converter
+  {/* Studio Hero */}
+  <section class="mx-auto max-w-7xl px-4 pt-7 pb-5 sm:px-6 sm:pt-10">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 rounded-full border border-[#0a84ff]/20 bg-[#0a84ff]/[0.07] px-3 py-1 text-xs font-semibold text-[#005bb5]">
+          Browser-Local Ebook Studio · Zero Uploads
+        </div>
+        <h1 class="display-heading mt-3 text-3xl font-extrabold text-[#1d1d1f] sm:text-5xl">
+          EPUB Converter &amp; Ebook Maker
         </h1>
-        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
-          Import HTML chapters and local images, edit chapter order, cover, and Table of Contents, preview safely, and export an EPUB 3 ebook directly in your browser.
+        <p class="mt-3 text-sm leading-relaxed text-[#515154] sm:text-base">
+          Build clean EPUB 3 books from HTML or pasted articles, convert EPUB to MOBI, edit book covers, and convert DRM-free AZW3/KF8 files—all locally in your browser with no sign-up.
         </p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs text-[#6e6e73]">
         <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
-          No sign-up required
+          EPUB 2 &amp; EPUB 3
         </span>
         <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
-          EPUB 3.0 / 3.3 output
+          MOBI &amp; DRM-free AZW3
         </span>
       </div>
     </div>
   </section>
 
-  {/* Prevent empty-state flash on reload when a local draft exists */}
-  <script is:inline>
-    try {
-      if (
-        localStorage.getItem('chapterbind_workspace_fallback_v1') ||
-        localStorage.getItem('chapterbind_has_draft_v1') === '1'
-      ) {
-        document.documentElement.dataset.restoringDraft = '1';
-      }
-    } catch {}
-  </script>
+  {/* Above-the-Fold 4-Tool Studio Grid */}
+  <section aria-label="EPUB Converter and Maker Tools" class="mx-auto max-w-7xl px-4 pb-6 sm:px-6">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {tools.map((tool) => (
+        <a
+          href={tool.href}
+          class="group flex flex-col justify-between rounded-2xl border border-black/10 bg-white p-5 no-underline shadow-xs transition-all hover:border-[#0a84ff] hover:shadow-md sm:p-6"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded-full bg-[#f5f5f7] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#515154] uppercase">
+                {tool.badge}
+              </span>
+              <span class="text-xs font-semibold text-[#0a84ff] transition-transform group-hover:translate-x-0.5">
+                {tool.cta}
+              </span>
+            </div>
+            <h2 class="mt-3 text-xl font-bold text-[#1d1d1f] group-hover:text-[#0a84ff]">
+              {tool.title}
+            </h2>
+            <p class="mt-2 text-sm leading-relaxed text-[#515154]">
+              {tool.summary}
+            </p>
+          </div>
+          <ul class="mt-4 flex flex-wrap gap-1.5 border-t border-black/8 pt-3.5 text-[11px] font-medium text-[#515154]">
+            {tool.highlights.map((item) => (
+              <li class="rounded-lg bg-[#f5f5f7] px-2.5 py-1">{item}</li>
+            ))}
+          </ul>
+        </a>
+      ))}
+    </div>
+  </section>
 
-  {/* Interactive Tool Workspace (Above the Fold) */}
-  <ConverterApp client:load />
+  {/* Interactive Quick-Drop File Router */}
+  <section aria-label="Quick Start Ebook File Drop" class="mx-auto max-w-7xl px-4 pb-8 sm:px-6">
+    <EpubStudioHub client:load />
+  </section>
 
-  {/* Below-the-fold Documentation & SEO Structure */}
-  <div class="mx-auto mt-8 max-w-7xl space-y-12 px-4 sm:px-6">
-    {/* How It Works */}
-    <section aria-labelledby="how-to-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="how-to-heading" class="text-2xl font-bold text-[#1d1d1f]">
-        How to Convert HTML to EPUB
+  <div class="mx-auto max-w-7xl space-y-10 px-4 pt-2 pb-12 sm:px-6">
+    {/* Supported Formats & Workflow Matrix */}
+    <section aria-labelledby="matrix-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="matrix-heading" class="text-2xl font-bold text-[#1d1d1f]">
+        Which EPUB Tool Should You Use?
       </h2>
       <p class="mt-2 max-w-3xl text-sm text-[#515154]">
-        Follow four steps to turn a single saved article or an entire folder of HTML chapters into a clean ebook.
+        Each ChapterBind tool handles one structured ebook job cleanly in browser memory—and lets you hand off exported files directly into the next step.
       </p>
-      <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/65 p-4">
-          <div class="text-xs font-bold text-[#0a84ff]">STEP 1</div>
-          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Add HTML &amp; Images</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
-            Click <strong>Add HTML &amp; Images</strong> or <strong>Select Folder</strong> to import one or multiple <code>.html</code> / <code>.htm</code> files along with local JPEG/PNG assets, or load the Sample Book to test first.
-          </p>
-        </div>
-        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/65 p-4">
-          <div class="text-xs font-bold text-[#0a84ff]">STEP 2</div>
-          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Arrange Chapters</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
-            Drag chapters by the handle or tap the <strong>↑ / ↓</strong> buttons to set reading order, edit chapter titles inline, and delete extra files you do not want in the book.
-          </p>
-        </div>
-        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/65 p-4">
-          <div class="text-xs font-bold text-[#0a84ff]">STEP 3</div>
-          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Preview &amp; Check Warnings</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
-            Inspect each chapter inside the isolated Reader Preview, browse the auto-generated Table of Contents, set book title/author/cover, and resolve any missing local images.
-          </p>
-        </div>
-        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/65 p-4">
-          <div class="text-xs font-bold text-[#0a84ff]">STEP 4</div>
-          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Export EPUB 3</h3>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
-            Click <strong>Convert to EPUB</strong> to generate a ZIP-compliant EPUB 3 archive with uncompressed <code>mimetype</code>, <code>package.opf</code>, <code>nav.xhtml</code>, and reflowable XHTML chapters.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    {/* Supported Content & Limits */}
-    <section aria-labelledby="limits-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="limits-heading" class="text-2xl font-bold text-[#1d1d1f]">
-        Supported HTML Elements, Image Rules &amp; Guardrail Limits
-      </h2>
-      <p class="mt-2 max-w-3xl text-sm text-[#515154]">
-        ChapterBind prioritizes safe, readable, reflowable ebooks over pixel-exact webpage replication. External URLs and executable code are never run or fetched.
-      </p>
-
-      <div class="mt-6 overflow-x-auto">
+      <div class="mt-5 overflow-x-auto">
         <table class="w-full border-collapse text-left text-xs sm:text-sm">
           <thead>
             <tr class="border-b border-black/10 bg-[#f5f5f7]">
-              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Category</th>
-              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Supported &amp; Preserved</th>
-              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Stripped / Handled</th>
+              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Tool</th>
+              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Input</th>
+              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Output</th>
+              <th class="px-4 py-3 font-bold text-[#1d1d1f]">Best For</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-black/8 text-[#515154]">
             <tr>
-              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">Text &amp; Structure</td>
-              <td class="px-4 py-3">
-                Headings (<code>h1</code>–<code>h6</code>), paragraphs, lists, blockquotes, basic tables, emphasis, and <code>pre</code>/<code>code</code> blocks.
+              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">
+                <a href="/html-to-epub/" class="text-[#0a84ff] hover:underline">HTML to EPUB</a>
               </td>
-              <td class="px-4 py-3">
-                Hardcoded inline styles, fixed pixel widths, <code>&lt;script&gt;</code>, <code>on*</code> event attributes, forms, and <code>&lt;iframe&gt;</code> tags.
-              </td>
+              <td class="px-4 py-3"><code>.html</code>, <code>.htm</code>, folders, pasted text, local images</td>
+              <td class="px-4 py-3">Valid <strong>EPUB 3</strong></td>
+              <td class="px-4 py-3">Saved web articles, multi-chapter drafts, Send to Kindle, Apple Books, Kobo</td>
             </tr>
             <tr>
-              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">Local Images</td>
-              <td class="px-4 py-3">
-                Relative JPEG and PNG paths matched from imported files/folders; aspect ratio preserved via <code>max-width: 100%</code>.
+              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">
+                <a href="/epub-to-mobi/" class="text-[#0a84ff] hover:underline">EPUB to MOBI</a>
               </td>
-              <td class="px-4 py-3">
-                Remote <code>https://</code> image URLs are blocked; WebP/GIF/BMP convert to PNG in supported browsers; missing paths trigger warnings.
-              </td>
+              <td class="px-4 py-3">DRM-free <code>.epub</code> (EPUB 2 &amp; 3)</td>
+              <td class="px-4 py-3"><strong>MOBI</strong> (PalmDOC LZ77)</td>
+              <td class="px-4 py-3">USB sideloading onto older Kindle devices &amp; legacy readers</td>
             </tr>
             <tr>
-              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">Links &amp; Anchors</td>
-              <td class="px-4 py-3">
-                Same-chapter <code>#anchors</code> and relative links between imported HTML chapters rewrite to internal <code>.xhtml</code> targets; external <code>https://</code> links kept.
+              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">
+                <a href="/epub-cover-converter/" class="text-[#0a84ff] hover:underline">EPUB Cover Converter</a>
               </td>
-              <td class="px-4 py-3">
-                <code>javascript:</code> / unsafe URLs and dead local <code>.html</code> links are neutralized to plain text with a diagnostic warning.
-              </td>
+              <td class="px-4 py-3"><code>.epub</code> + JPEG/PNG cover artwork</td>
+              <td class="px-4 py-3">Updated <strong>EPUB 2 / 3</strong></td>
+              <td class="px-4 py-3">Swapping blurry covers, adding missing covers, extracting lossless art</td>
             </tr>
             <tr>
-              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">Size &amp; Count Limits</td>
-              <td class="px-4 py-3">
-                Up to <strong>50 files</strong>, <strong>30 chapters</strong>, <strong>5 MB</strong> per HTML file, <strong>10 MB / 16 MP</strong> per image, <strong>50 MB</strong> total project size.
+              <td class="px-4 py-3 font-semibold text-[#1d1d1f]">
+                <a href="/azw3-converter/" class="text-[#0a84ff] hover:underline">AZW3 Converter</a>
               </td>
-              <td class="px-4 py-3">
-                Over-limit files trigger explicit pre-export errors so the browser tab remains responsive.
-              </td>
+              <td class="px-4 py-3">DRM-free <code>.azw3</code>, <code>.kf8</code>, <code>.mobi</code></td>
+              <td class="px-4 py-3"><strong>EPUB 3</strong>, MOBI, or HTML</td>
+              <td class="px-4 py-3">Moving DRM-free Kindle books to Apple Books, Kobo, Calibre, or web reading</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    {/* Actual Output Example & Sample Downloads */}
-    <section aria-labelledby="output-example-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <div class="space-y-4">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div class="max-w-2xl space-y-2">
-            <h2 id="output-example-heading" class="text-2xl font-bold text-[#1d1d1f]">
-              Download Sample Files &amp; Inspect Output
-            </h2>
-            <p class="text-sm leading-relaxed text-[#515154]">
-              Prefer to inspect a sample before importing your own articles? Download our sample source folder (<code>.zip</code>) or finished <code>.epub</code> ebook to test in Apple Books, Kindle, or Kobo.
-            </p>
-          </div>
-          <div class="flex flex-wrap gap-3">
-            <a
-              href="/samples/chapterbind-sample-ebook.epub"
-              download="chapterbind-sample-ebook.epub"
-              class="btn-tactile inline-flex items-center rounded-xl bg-[#1d1d1f] px-4 py-2 text-xs font-semibold text-white hover:bg-black"
-            >
-              Download Sample EPUB (.epub)
-            </a>
-            <a
-              href="/samples/chapterbind-sample-source.zip"
-              download="chapterbind-sample-source.zip"
-              class="btn-tactile inline-flex items-center rounded-xl border border-black/15 bg-white px-4 py-2 text-xs font-semibold text-[#1d1d1f] hover:bg-[#f5f5f7]"
-            >
-              Download Sample HTML + Images (.zip)
-            </a>
-          </div>
-        </div>
-
-        <details class="rounded-xl border border-black/10 bg-[#f5f5f7]/60 px-4 py-3">
-          <summary class="cursor-pointer text-xs font-semibold text-[#515154] select-none hover:text-[#1d1d1f]">
-            Technical details: view EPUB 3 package structure
-          </summary>
-          <pre class="mt-3 overflow-x-auto rounded-xl border border-black/10 bg-[#14171f] p-4 font-mono text-xs leading-relaxed text-slate-100"><code>{`chapterbind-sample-ebook.epub
-├── mimetype                      (stored uncompressed first)
-├── META-INF/
-│   └── container.xml             (points to EPUB/package.opf)
-└── EPUB/
-    ├── package.opf               (EPUB 3.0 metadata, manifest, spine)
-    ├── nav.xhtml                 (auto-generated TOC & landmarks)
-    ├── cover.xhtml               (optional cover wrapper page)
-    ├── styles/
-    │   └── ebook.css             (reflowable reader typography)
-    ├── images/
-    │   ├── cover.png
-    │   ├── img-01-eink-layout.png
-    │   └── img-02-type-scale.png
-    └── chapters/
-        ├── chapter-001.xhtml
-        ├── chapter-002.xhtml
-        └── chapter-003.xhtml`}</code></pre>
-        </details>
-      </div>
-    </section>
-
-    {/* Target Use Cases */}
-    <section aria-labelledby="use-cases-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="use-cases-heading" class="text-2xl font-bold text-[#1d1d1f]">
-        Designed for Readers, Authors, and Local HTML Archives
+    {/* Built for Privacy & Standards */}
+    <section aria-labelledby="principles-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="principles-heading" class="text-2xl font-bold text-[#1d1d1f]">
+        Why Process Ebooks Locally in Your Browser?
       </h2>
       <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
         <article class="rounded-xl border border-black/8 bg-[#f5f5f7]/60 p-5">
-          <h3 class="text-base font-bold text-[#1d1d1f]">Saved Web Articles to E-Reader</h3>
+          <h3 class="text-base font-bold text-[#1d1d1f]">Zero Server Uploads</h3>
           <p class="mt-2 text-xs leading-relaxed text-[#515154]">
-            Saved a long essay with <strong>Save Page As (Complete)</strong>? Select the <code>.html</code> file and its companion <code>_files</code> folder to pack the text and diagrams into a distraction-free ebook.
+            Unpacking ZIP archives, sanitizing HTML, framing cover art, and writing PalmDOC/MOBI records all run in local JavaScript—unpublished manuscripts never touch a cloud queue.
           </p>
         </article>
         <article class="rounded-xl border border-black/8 bg-[#f5f5f7]/60 p-5">
-          <h3 class="text-base font-bold text-[#1d1d1f]">Multi-Chapter Manuscript Merging</h3>
+          <h3 class="text-base font-bold text-[#1d1d1f]">Standards-Checked Packages</h3>
           <p class="mt-2 text-xs leading-relaxed text-[#515154]">
-            Authors exporting HTML drafts from Markdown tools or static site generators can combine separate chapter files, reorder sections, set cover metadata, and build one cohesive EPUB.
+            EPUB outputs follow W3C EPUB 3 conventions (uncompressed first <code>mimetype</code>, clean OPF manifest/spine, valid XHTML5). MOBI outputs use spec-compliant PalmDB + EXTH headers.
           </p>
         </article>
         <article class="rounded-xl border border-black/8 bg-[#f5f5f7]/60 p-5">
-          <h3 class="text-base font-bold text-[#1d1d1f]">Personal Docs &amp; Reference Manuals</h3>
+          <h3 class="text-base font-bold text-[#1d1d1f]">Honest Limits &amp; Built-In Samples</h3>
           <p class="mt-2 text-xs leading-relaxed text-[#515154]">
-            Convert locally owned documentation, course handouts, or bilingual notes into portable offline books with working internal cross-links and code blocks.
+            Every tool enforces clear memory guardrails (50 MB max), refuses DRM cleanly without fake workarounds, and includes one-click original sample books to test right away.
           </p>
         </article>
       </div>
     </section>
 
     {/* FAQ */}
-    <section aria-labelledby="faq-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="faq-heading" class="text-2xl font-bold text-[#1d1d1f]">
-        Frequently Asked Questions
+    <section aria-labelledby="hub-faq-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="hub-faq-heading" class="text-2xl font-bold text-[#1d1d1f]">
+        EPUB Studio FAQ
       </h2>
       <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
         {faqItems.map((item) => (
@@ -313,32 +290,21 @@ const faqSchema = {
       </div>
     </section>
 
-    {/* Internal Links to Guides */}
-    <section aria-labelledby="guides-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="guides-heading" class="text-xl font-bold text-[#1d1d1f]">
-        Related Guides &amp; Troubleshooting
+    {/* Guides & Troubleshooting */}
+    <section aria-labelledby="hub-guides-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="hub-guides-heading" class="text-xl font-bold text-[#1d1d1f]">
+        Ebook Guides &amp; Troubleshooting
       </h2>
-      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <a
-          href="/epub-cover-converter/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            EPUB Cover Converter: Replace or Add Book Covers →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Already have an <code>.epub</code> file? Inspect existing cover art, upload a replacement with Fit or Fill cropping, and save a new copy in your browser.
-          </p>
-        </a>
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <a
           href="/how-to-convert-html-to-epub/"
           class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
         >
           <div class="text-sm font-bold text-[#0a84ff]">
-            How to Convert HTML to EPUB with Images &amp; Chapters →
+            How to Convert Saved Web Articles to EPUB &amp; Sideload to Readers →
           </div>
           <p class="mt-1 text-xs text-[#515154]">
-            Learn how to save web pages cleanly, organize local image folders, order chapters, and sideload EPUB files to Apple Books, Kindle, and Kobo.
+            Save web pages with companion images, merge chapters, and transfer finished ebooks to Apple Books, Kindle, and Kobo.
           </p>
         </a>
         <a
@@ -346,10 +312,10 @@ const faqSchema = {
           class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
         >
           <div class="text-sm font-bold text-[#0a84ff]">
-            HTML to EPUB Troubleshooting: Missing Images &amp; TOC Fixes →
+            Ebook Troubleshooting: Missing Images, TOC &amp; Reader Compatibility →
           </div>
           <p class="mt-1 text-xs text-[#515154]">
-            Fix missing relative image paths, broken internal anchor links, duplicate IDs, and unexpected layout changes in reflowable e-readers.
+            Fix relative image paths, broken cross-chapter links, duplicate IDs, and reader cover thumbnail caching.
           </p>
         </a>
       </div>
