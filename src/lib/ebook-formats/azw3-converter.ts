@@ -447,14 +447,19 @@ export async function parseKindleBook(
       const tocLabel = toc[idx]?.label?.trim() ?? '';
       const chTitle = headingTitle || tocLabel || `Chapter ${idx + 1}`;
       const wordCount = countPlainWords(html);
+      const hasImg = /<img\b/i.test(html);
 
-      if (wordCount === 0 && !/<img\b/i.test(html)) {
+      if (wordCount === 0 && !hasImg) {
+        continue;
+      }
+      // Skip duplicate cover-only wrapper pages at the very start when cover artwork is already extracted
+      if (idx === 0 && wordCount === 0 && hasImg && coverImage) {
         continue;
       }
 
       chapters.push({
-        id: item.id || `ch-${idx + 1}`,
-        title: chTitle,
+        id: item.id || `ch-${chapters.length + 1}`,
+        title: headingTitle || tocLabel || (wordCount === 0 ? 'Illustration' : `Chapter ${chapters.length + 1}`),
         html,
         wordCount,
       });

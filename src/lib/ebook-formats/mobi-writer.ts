@@ -766,7 +766,7 @@ export async function convertParsedEpubToMobi(
   }> = [];
 
   for (const sp of book.spine) {
-    if (!sp.linear) continue;
+    if (sp.linear === 'no') continue;
     const item = manifestById.get(sp.idref);
     if (!item) continue;
     if (

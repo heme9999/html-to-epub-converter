@@ -172,14 +172,20 @@ export default function EpubToMobiApp() {
   const spineChapterSummaries = useMemo(() => {
     if (!book) return [];
     const byId = new Map(book.manifest.map((m) => [m.id, m]));
+    const coverPages = new Set(
+      book.coverCandidates
+        .map((c) => c.coverPageZipPath)
+        .filter((p): p is string => Boolean(p))
+    );
     return book.spine
-      .filter((s) => s.linear)
+      .filter((s) => s.linear !== 'no')
       .map((s) => byId.get(s.idref))
       .filter((m): m is NonNullable<typeof m> => {
         if (!m) return false;
         return (
           (m.mediaType === 'application/xhtml+xml' || m.mediaType === 'text/html') &&
-          !m.properties.includes('nav')
+          !m.properties.includes('nav') &&
+          !coverPages.has(m.zipPath)
         );
       });
   }, [book]);

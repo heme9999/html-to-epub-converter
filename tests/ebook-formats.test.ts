@@ -206,4 +206,18 @@ describe('Ebook Formats Engine — PalmDOC, EPUB to MOBI & AZW3/Kindle Conversio
       parseKindleBook('locked-book.azw3', mutated, tmpResourceDir)
     ).rejects.toThrow(/DRM_PROTECTED/i);
   });
+
+  it('8. preserves all chapter illustrations and skips cover/nav wrapper pages when spine linear attr is omitted', async () => {
+    const samplePath = path.resolve(
+      process.cwd(),
+      'public/samples/chapterbind-sample-ebook.epub'
+    );
+    const sampleBytes = new Uint8Array(fs.readFileSync(samplePath));
+    const res = await convertEpubToMobi('chapterbind-sample-ebook.epub', sampleBytes);
+    expect(res.ok).toBe(true);
+    expect(res.report.chapterCount).toBe(3);
+    expect(res.report.imageCount).toBe(3); // cover.png + 2 chapter PNG diagrams
+    expect(res.report.hasCover).toBe(true);
+    expect(res.report.structuralChecks.every((c) => c.passed)).toBe(true);
+  });
 });
