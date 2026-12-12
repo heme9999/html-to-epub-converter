@@ -35,17 +35,59 @@ interface SourceCoverImage {
   previewUri: string;
 }
 
+export type CoverSizePresetId = 'original' | 'kindle' | 'kobo';
+
+export const COVER_SIZE_PRESETS: ReadonlyArray<{
+  id: CoverSizePresetId;
+  label: string;
+  hint: string;
+  width?: number;
+  height?: number;
+}> = [
+  { id: 'original', label: 'Original Ratio', hint: 'Keeps your image’s own proportions (no crop).' },
+  { id: 'kindle', label: 'Kindle KDP (1600×2560)', hint: '1 : 1.6 ratio — Amazon’s recommended ebook cover size.', width: 1600, height: 2560 },
+  { id: 'kobo', label: 'Kobo / Standard Ebook (1400×2100)', hint: '2 : 3 ratio — fits Kobo, Apple Books and most EPUB readers.', width: 1400, height: 2100 },
+];
+
+/** Scale an image's own dimensions into the allowed output range while preserving its ratio. */
+function originalRatioSize(width: number, height: number): { width: number; height: number } {
+  const maxDim = COVER_IMAGE_LIMITS.maxDim;
+  const minDim = COVER_IMAGE_LIMITS.minDim;
+  let scale = Math.min(1, maxDim / Math.max(width, height));
+  if (Math.min(width, height) * scale < minDim) {
+    scale = minDim / Math.min(width, height);
+  }
+  return {
+    width: Math.max(minDim, Math.min(maxDim, Math.round(width * scale))),
+    height: Math.max(minDim, Math.min(maxDim, Math.round(height * scale))),
+  };
+}
+
+function presetOptions(presetId: CoverSizePresetId): CoverImageOptions {
+  const preset = COVER_SIZE_PRESETS.find((p) => p.id === presetId);
+  if (preset?.width && preset.height) {
+    return { ...DEFAULT_COVER_IMAGE_OPTIONS, targetWidth: preset.width, targetHeight: preset.height };
+  }
+  return DEFAULT_COVER_IMAGE_OPTIONS;
+}
+
+export interface EpubCoverChangerAppProps {
+  /** Output-size preset selected when the tool loads (scenario landing pages pass this). */
+  defaultPreset?: CoverSizePresetId;
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export default function EpubCoverConverterApp() {
+export default function EpubCoverChangerApp({ defaultPreset = 'kindle' }: EpubCoverChangerAppProps = {}) {
   const [book, setBook] = useState<ParsedEpubBook | null>(null);
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const [sourceImage, setSourceImage] = useState<SourceCoverImage | null>(null);
-  const [options, setOptions] = useState<CoverImageOptions>(DEFAULT_COVER_IMAGE_OPTIONS);
+  const [options, setOptions] = useState<CoverImageOptions>(() => presetOptions(defaultPreset));
+  const [sizePreset, setSizePreset] = useState<CoverSizePresetId | 'custom'>(defaultPreset);
 
   const [loadError, setLoadError] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
@@ -61,6 +103,8 @@ export default function EpubCoverConverterApp() {
   const [downloadEpubUrl, setDownloadEpubUrl] = useState<string | null>(null);
   const [announceText, setAnnounceText] = useState('');
 
+  const sizePresetRef = useRef<CoverSizePresetId | 'custom'>(defaultPreset);
+  sizePresetRef.current = sizePreset;
   const epubInputRef = useRef<HTMLInputElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -124,7 +168,7 @@ export default function EpubCoverConverterApp() {
     [clearOutput]
   );
 
-  // Check if navigated from HTML to EPUB Converter ("Edit EPUB Cover →")
+  // Check if navigated from HTML to EPUB Converter ("Change EPUB Cover →")
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -178,6 +222,11 @@ export default function EpubCoverConverterApp() {
       });
       setOptions((prev) => ({
         ...prev,
+        ...(sizePresetRef.current === 'original'
+          ? (({ width, height }) => ({ targetWidth: width, targetHeight: height }))(
+              originalRatioSize(checked.dimensions!.width, checked.dimensions!.height)
+            )
+          : {}),
         cropX: 0.5,
         cropY: 0.5,
         zoom: 1,
@@ -216,11 +265,12 @@ export default function EpubCoverConverterApp() {
     setBook(null);
     setSelectedCandidateId(null);
     setSourceImage(null);
-    setOptions(DEFAULT_COVER_IMAGE_OPTIONS);
+    setOptions(presetOptions(defaultPreset));
+    setSizePreset(defaultPreset);
     setLoadError(null);
     setImageError(null);
     setHandoffNotice(null);
-    setAnnounceText('Cleared EPUB Cover Converter workspace.');
+    setAnnounceText('Cleared EPUB Cover Changer workspace.');
   };
 
   const activeCandidate = useMemo(() => {
@@ -447,8 +497,8 @@ export default function EpubCoverConverterApp() {
 
   return (
     <section
-      id="cover-converter-workspace"
-      aria-label="EPUB Cover Converter Workspace"
+      id="cover-changer-workspace"
+      aria-label="EPUB Cover Changer Workspace"
       className="mx-auto max-w-7xl px-4 pb-10 sm:px-6"
     >
       {/* Hidden native file inputs (excluded from English accessibility tree) */}
@@ -493,7 +543,7 @@ export default function EpubCoverConverterApp() {
               disabled={isLoadingEpub || isSaving}
               className="btn-tactile inline-flex min-h-[42px] items-center rounded-xl bg-[#0a84ff] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#0070e0] disabled:opacity-60"
             >
-              Upload EPUB
+              Choose EPUB
             </button>
             <button
               type="button"
@@ -787,7 +837,7 @@ export default function EpubCoverConverterApp() {
                     disabled={book.encryption.hasBlockingDrm || isSaving}
                     className="btn-tactile rounded-xl bg-[#1d1d1f] px-3.5 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
                   >
-                    {sourceImage ? 'Change Image' : 'Upload JPEG / PNG'}
+                    {sourceImage ? 'Change Image' : 'Choose JPEG / PNG'}
                   </button>
                   <button
                     type="button"
@@ -1051,6 +1101,7 @@ export default function EpubCoverConverterApp() {
                           clearOutput();
                           const val = Number(e.target.value);
                           if (!Number.isNaN(val)) {
+                            setSizePreset('custom');
                             setOptions((prev) => ({ ...prev, targetWidth: val }));
                           }
                         }}
@@ -1071,6 +1122,7 @@ export default function EpubCoverConverterApp() {
                           clearOutput();
                           const val = Number(e.target.value);
                           if (!Number.isNaN(val)) {
+                            setSizePreset('custom');
                             setOptions((prev) => ({ ...prev, targetHeight: val }));
                           }
                         }}
@@ -1079,18 +1131,42 @@ export default function EpubCoverConverterApp() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearOutput();
-                      setOptions((prev) => ({ ...prev, targetWidth: 1600, targetHeight: 2560 }));
-                    }}
-                    className="rounded-lg border border-black/15 bg-[#f5f5f7] px-2.5 py-1.5 text-[11px] font-semibold text-[#1d1d1f] hover:bg-black/[0.06]"
-                  >
-                    Generic Portrait Example (1600 × 2560 px)
-                  </button>
+                  <div role="group" aria-label="Reader size presets" className="flex flex-wrap gap-1.5">
+                    {COVER_SIZE_PRESETS.map((preset) => {
+                      const active = sizePreset === preset.id;
+                      return (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          aria-pressed={active}
+                          title={preset.hint}
+                          onClick={() => {
+                            clearOutput();
+                            setSizePreset(preset.id);
+                            if (preset.width && preset.height) {
+                              setOptions((prev) => ({ ...prev, targetWidth: preset.width!, targetHeight: preset.height! }));
+                            } else if (sourceImage) {
+                              const size = originalRatioSize(sourceImage.width, sourceImage.height);
+                              setOptions((prev) => ({ ...prev, targetWidth: size.width, targetHeight: size.height }));
+                            }
+                          }}
+                          className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold ${
+                            active
+                              ? 'border-[#0a84ff] bg-[#0a84ff] text-white'
+                              : 'border-black/15 bg-[#f5f5f7] text-[#1d1d1f] hover:bg-black/[0.06]'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                   <p className="text-[11px] leading-snug text-[#6e6e73]">
-                    1600 × 2560 (1 : 1.60) is a common portrait example; individual retailers and e-readers publish their own cover guidelines.
+                    {sizePreset === 'custom'
+                      ? 'Custom size. Pick a preset above to snap back to a reader-friendly ratio.'
+                      : sizePreset === 'original' && !sourceImage
+                        ? 'Original Ratio applies once you choose a cover image.'
+                        : COVER_SIZE_PRESETS.find((p) => p.id === sizePreset)?.hint}
                   </p>
 
                   <div className="flex items-center gap-3 pt-1">

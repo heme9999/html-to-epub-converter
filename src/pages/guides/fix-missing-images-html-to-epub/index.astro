@@ -1,0 +1,112 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, GUIDE_HUBS, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.missingImages;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="You convert an HTML file to EPUB and the text is perfect — but every picture is a broken icon or an empty gap. Images go missing for a handful of specific reasons, and each one has a straightforward fix. Work through them in order; the first two account for most cases."
+  cta={{
+    href: USE_CASES.savedWebpage.href,
+    label: 'Convert with images',
+    text: 'Converting a saved webpage? This tool imports the .html and its _files folder together and lists any image it can’t match.',
+  }}
+  related={[GUIDES.brokenToc, USE_CASES.mergeHtml, GUIDE_HUBS.troubleshooting, CORE_TOOLS.htmlToEpub]}
+  howTo={{
+    name: 'Fix missing images when converting HTML to EPUB',
+    steps: [
+      { name: 'Import the image files', text: 'Select the folder that contains the HTML and its images, not the HTML file alone.' },
+      { name: 'Localise remote images', text: 'Scroll the page fully before saving so https:// images are saved locally.' },
+      { name: 'Fix lazy-load attributes', text: 'Make sure each img has a real src rather than only data-src or srcset.' },
+      { name: 'Convert unsupported formats', text: 'Use JPEG or PNG; convert AVIF, SVG and others before importing.' },
+      { name: 'Attach anything still missing', text: 'Use the Diagnostics panel to attach any image path that is still unmatched.' },
+    ],
+  }}
+>
+  <h2>Reason 1: The Images Were Never Given to the Converter</h2>
+  <p>
+    An HTML file doesn’t contain its images. It contains <em>references</em>: <code>&lt;img src="images/map.png"&gt;</code>. If you select only <code>chapter.html</code>, the converter has nothing at <code>images/map.png</code> to pack.
+  </p>
+  <p><strong>Fix:</strong> select the image files too, with their folder structure intact:</p>
+  <ul>
+    <li>Use <strong>Select Folder</strong> on the folder that contains the HTML <em>and</em> its image folder.</li>
+    <li>Or multi-select the HTML and image files together in the file picker.</li>
+    <li>For saved webpages, that folder is the one holding both <code>page.html</code> and <code>page_files/</code> — see <a href={USE_CASES.savedWebpage.href}>saved webpage to EPUB</a>.</li>
+  </ul>
+
+  <h2>Reason 2: The Images Are Remote URLs</h2>
+  <p>
+    If the <code>src</code> starts with <code>https://</code>, the image lives on a web server. Many converters skip remote images on purpose: fetching them means contacting third-party servers, and ebooks are meant to work offline. ChapterBind never downloads remote images.
+  </p>
+  <p><strong>Fix:</strong></p>
+  <ul>
+    <li>Save the page with <strong>Webpage, Complete</strong> — the browser downloads images into the <code>_files</code> folder and rewrites the paths to local ones.</li>
+    <li>Scroll to the bottom of long pages first, so lazy-loaded images actually load before you save.</li>
+    <li>For a few images, save them manually into an <code>images/</code> folder and change the <code>src</code> to the relative path.</li>
+  </ul>
+
+  <h2>Reason 3: Lazy-Loading Attributes Instead of <code>src</code></h2>
+  <p>
+    Modern sites often ship images like this:
+  </p>
+  <pre><code>&lt;img src="placeholder.gif" data-src="photo-large.jpg"&gt;
+&lt;img srcset="photo-480.jpg 480w, photo-1200.jpg 1200w"&gt;</code></pre>
+  <p>
+    JavaScript swaps in the real image when you scroll. Ebook converters don’t run that JavaScript, so they see only the placeholder (or nothing).
+  </p>
+  <p>
+    <strong>Fix:</strong> scroll the page before saving so the browser writes the real <code>src</code>, or edit the HTML so each <code>&lt;img&gt;</code> has a <code>src</code> pointing at a local file.
+  </p>
+
+  <h2>Reason 4: The Path Doesn’t Match the File</h2>
+  <p>Paths in HTML are literal. Small differences break the match:</p>
+  <ul>
+    <li><strong>Case:</strong> <code>Images/Map.PNG</code> vs <code>images/map.png</code>. Windows and macOS ignore case; EPUB readers do not.</li>
+    <li><strong>Spaces and encoding:</strong> <code>My%20Photo.jpg</code> in HTML and <code>My Photo.jpg</code> on disk are the same file — a good converter decodes them; a careless one won’t.</li>
+    <li><strong>Absolute paths:</strong> <code>/assets/img.png</code> or <code>C:\Users\…</code> point outside the book. Use relative paths.</li>
+    <li><strong>Query strings:</strong> <code>photo.jpg?v=3</code> needs the <code>?v=3</code> ignored.</li>
+  </ul>
+  <p>
+    ChapterBind decodes <code>%20</code>-style escapes, strips query strings and matches case-insensitively, then rewrites every path to the image’s new home inside the EPUB.
+  </p>
+
+  <h2>Reason 5: Unsupported Image Formats</h2>
+  <p>
+    EPUB readers reliably support JPEG, PNG and GIF. WebP support is improving but not universal; AVIF, HEIC and TIFF are not supported on most e-readers. SVG works in some apps and not others.
+  </p>
+  <p>
+    <strong>Fix:</strong> stick to JPEG and PNG. ChapterBind converts WebP, GIF and BMP to PNG automatically in supported browsers; convert other formats in an image editor first.
+  </p>
+
+  <h2>Reason 6: Images Larger Than the Limits</h2>
+  <p>
+    Huge images can be rejected or make readers crash. ChapterBind allows up to 10 MB and 16 megapixels per image and 50 MB per book, and reports anything over the limit before export. Resize print-resolution images to around 2000 px on the long side — that is still sharp on any e-reader.
+  </p>
+
+  <h2>What a Good Converter Writes for Each Image</h2>
+  <p>
+    Once an image is matched, the EPUB needs more than the file itself. Check your output (or your converter’s behaviour) for these details, because each one can make an image look “missing” on some readers:
+  </p>
+  <ul>
+    <li><strong>A manifest entry</strong> in the OPF with the correct <code>media-type</code>. Images missing from the manifest are ignored by strict readers.</li>
+    <li><strong>A relative path</strong> from the chapter to the image, such as <code>../images/map.png</code>.</li>
+    <li><strong>Responsive sizing</strong> (<code>max-width: 100%; height: auto</code>) so wide images shrink to the screen instead of being clipped off the edge.</li>
+    <li><strong>Alt text</strong> preserved from the source, which screen readers and some e-ink devices display if the image can’t load.</li>
+  </ul>
+
+  <h2>Using the Diagnostics Panel</h2>
+  <p>
+    After import, open <strong>Diagnostics &amp; Issues</strong>. Every unmatched image appears with its original path and a <strong>MISSING_IMAGE</strong> label. Click <strong>Attach file</strong> next to it to supply the image directly — useful when one or two files were renamed or stored elsewhere. Remote URLs are listed too, so you know exactly which ones need saving locally.
+  </p>
+
+  <h2>Checklist Before You Convert</h2>
+  <ol>
+    <li>Page scrolled fully before saving?</li>
+    <li>HTML and image folder selected together?</li>
+    <li>All images JPEG or PNG (or WebP/GIF/BMP for auto-conversion)?</li>
+    <li>No absolute paths or <code>https://</code> images left?</li>
+    <li>Diagnostics panel shows zero missing images?</li>
+  </ol>
+</GuideLayout>

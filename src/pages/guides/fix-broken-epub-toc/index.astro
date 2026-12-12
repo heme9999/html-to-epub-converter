@@ -1,0 +1,86 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, GUIDE_HUBS, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.brokenToc;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="An EPUB’s table of contents can fail in several ways: it is empty, it lists file names instead of chapter titles, everything sits at one level, entries jump to the wrong spot, or validators complain about duplicate IDs. Each symptom points to a specific cause in your HTML. Here is how to read the symptom and fix the source."
+  cta={{
+    href: USE_CASES.mergeHtml.href,
+    label: 'Build a clean TOC',
+    text: 'Merging HTML chapters? The chapter merger builds a nested TOC from your headings and repairs duplicate or invalid IDs automatically.',
+  }}
+  related={[GUIDES.missingImages, USE_CASES.mergeHtml, GUIDE_HUBS.troubleshooting, CORE_TOOLS.htmlToEpub]}
+>
+  <h2>How an EPUB Table of Contents Works</h2>
+  <p>
+    EPUB 3 books have a navigation document, usually <code>nav.xhtml</code>, with an ordered list of links. EPUB 2 books use <code>toc.ncx</code> instead, and many EPUB 3 files include both for older readers. Each entry is a link to a chapter file, optionally with <code>#fragment</code> pointing at an element’s <code>id</code> within that file:
+  </p>
+  <pre><code>&lt;li&gt;&lt;a href="chapters/chapter-002.xhtml"&gt;The Crossing&lt;/a&gt;
+  &lt;ol&gt;
+    &lt;li&gt;&lt;a href="chapters/chapter-002.xhtml#night-watch"&gt;Night Watch&lt;/a&gt;&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/li&gt;</code></pre>
+  <p>So the TOC depends on three things in your source: <strong>headings</strong>, <strong>ids</strong> and <strong>chapter order</strong>.</p>
+
+  <h2>Symptom: The TOC Shows File Names</h2>
+  <p>
+    Entries read <code>chapter_07_final_v2</code> instead of “Chapter Seven”. The converter could not find a title, so it used the file name.
+  </p>
+  <p><strong>Fix:</strong> give each chapter file a heading at the top — <code>&lt;h1&gt;Chapter Seven&lt;/h1&gt;</code> — or a meaningful <code>&lt;title&gt;</code>. In ChapterBind you can also rename chapters inline before export; the TOC uses the edited name.</p>
+
+  <h2>Symptom: Everything Is at One Level</h2>
+  <p>
+    The TOC lists chapters but none of the sections inside them. Almost always, the sections aren’t real headings. Bold paragraphs look like headings to a reader but not to a converter:
+  </p>
+  <pre><code>&lt;p&gt;&lt;strong&gt;Part Two&lt;/strong&gt;&lt;/p&gt;      &lt;!-- invisible to the TOC --&gt;
+&lt;h2&gt;Part Two&lt;/h2&gt;                      &lt;!-- becomes a nested entry --&gt;</code></pre>
+  <p>
+    <strong>Fix:</strong> use <code>&lt;h2&gt;</code> and <code>&lt;h3&gt;</code> for sub-sections. ChapterBind nests <code>h2</code>/<code>h3</code> under each chapter and skips a heading that just repeats the chapter title.
+  </p>
+
+  <h2>Symptom: The TOC Is Empty or Missing</h2>
+  <ul>
+    <li><strong>No navigation document at all</strong> — common with hand-zipped EPUBs. The reader falls back to page-by-page navigation.</li>
+    <li><strong>The nav file isn’t marked:</strong> in EPUB 3 the manifest item must carry <code>properties="nav"</code>.</li>
+    <li><strong>The TOC exists but the reader shows a different one:</strong> some Kindle conversions prefer an in-book contents page; include one (ChapterBind adds it by default) so both are consistent.</li>
+  </ul>
+
+  <h2>Symptom: Entries Jump to the Wrong Place</h2>
+  <p>A link like <code>#notes</code> goes to the top of the chapter, or to a different section. Causes:</p>
+  <ul>
+    <li><strong>The id doesn’t exist</strong> — it was renamed, or it lived on an element the converter removed (a script-built widget, for example).</li>
+    <li><strong>The id exists twice</strong> — readers jump to the first one. See duplicate IDs below.</li>
+    <li><strong>The link still points at the old file name</strong> — <code>chapter2.html#notes</code> instead of the EPUB’s <code>chapter-002.xhtml#notes</code>. Converters must rewrite these; ChapterBind does, and turns links to pages you didn’t import into plain text with a warning.</li>
+  </ul>
+
+  <h2>Duplicate and Invalid IDs</h2>
+  <p>
+    Web pages frequently reuse ids — two <code>id="content"</code> blocks, a copied section with the same anchors, or ids that start with a number like <code>id="1-intro"</code>. Browsers tolerate this. EPUB readers and EPUBCheck don’t: EPUB chapters are XHTML, where ids must be unique within a file and must be valid XML names (start with a letter or underscore, no spaces).
+  </p>
+  <p><strong>Effects you’ll see:</strong> EPUBCheck errors such as “Duplicate ID”, TOC entries landing on the wrong element, and footnote links that go nowhere.</p>
+  <p><strong>Fix by hand:</strong></p>
+  <ol>
+    <li>Search each chapter for <code>id="</code> and list the values.</li>
+    <li>Rename duplicates (<code>notes</code>, <code>notes-2</code>) and prefix ids that start with digits (<code>s1-intro</code>).</li>
+    <li>Update every <code>href="#…"</code> and cross-chapter link that pointed at a renamed id.</li>
+  </ol>
+  <p>
+    <strong>Fix automatically:</strong> ChapterBind’s sanitizer does exactly that during import — renames duplicate and invalid ids to unique XML-safe values and rewrites the links that referenced them, so the TOC and footnotes keep working.
+  </p>
+
+  <h2>Symptom: Chapters Are in the Wrong Order</h2>
+  <p>
+    The TOC follows the reading order (the <em>spine</em>). If chapter 10 comes before chapter 2, files were probably added in alphabetical order — <code>chapter10.html</code> sorts before <code>chapter2.html</code>. Rename with leading zeros (<code>chapter02</code>) or drag chapters into the right order before exporting.
+  </p>
+
+  <h2>Verify Before You Send</h2>
+  <ul>
+    <li>Preview the TOC in the converter and click a few nested entries.</li>
+    <li>Open the EPUB in two different apps (e.g. Apple Books and the Kindle app after Send to Kindle).</li>
+    <li>For store submissions, run W3C EPUBCheck — duplicate-id and broken-link errors are reported precisely.</li>
+  </ul>
+</GuideLayout>

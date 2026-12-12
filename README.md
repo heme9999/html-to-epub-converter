@@ -10,6 +10,7 @@ npm run dev          # Local dev server (http://localhost:4321)
 npm run typecheck    # Astro & TypeScript checks
 npm test             # Run 11 conversion engine test scenarios (Vitest)
 npm run build        # Static build to dist/
+npm run verify:seo   # Post-build SEO acceptance checks on dist/ (titles, canonicals, sitemap, links, JSON-LD)
 ```
 
 ## Architecture
@@ -31,3 +32,10 @@ npm run build        # Static build to dist/
 - Maximum 50 files, 30 HTML chapters, 5 MB per HTML file, 10 MB / 16 MP per image, 50 MB total.
 - Supports local HTML/HTM files and JPEG/PNG images (with browser canvas conversion from WebP/GIF/BMP to PNG where supported).
 - Remote image URLs (`http://`, `https://`), live URL crawling, DRM removal, PDF/DOCX conversion, and server uploads are intentionally excluded.
+
+## SEO & Routing
+
+- `src/config/site-url.mjs` holds `SITE_URL` (single source of truth; override with the `SITE_URL` env var at build time when moving to a custom domain). Canonicals, `og:url`, JSON-LD, `sitemap.xml` and `robots.txt` all derive from it.
+- `src/config/site.ts` is the route registry (core tools, use-case pages, guides, footer columns).
+- `/sitemap.xml` and `/robots.txt` are generated at build time by `src/pages/sitemap.xml.ts` and `src/pages/robots.txt.ts`; every page under `src/pages` is included automatically except those in `SITEMAP_EXCLUDE`.
+- Renamed routes are 301-redirected in `public/_redirects` (`/epub-cover-converter/` → `/epub-cover-changer/`, `/azw3-converter/` → `/azw3-to-epub/`).

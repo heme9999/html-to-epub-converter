@@ -1,0 +1,84 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.coverSize;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="A cover that looks sharp on your monitor can turn into a blurry, letterboxed thumbnail on an e-reader. Getting the pixel size, the aspect ratio and the file format right avoids that. This guide gives concrete numbers for Kindle, Kobo and Apple Books, and explains how to resize without stretching your art."
+  cta={{
+    href: CORE_TOOLS.coverChanger.href,
+    label: 'Resize & apply a cover',
+    text: 'Apply Kindle KDP (1600×2560), Kobo / Standard (1400×2100) or Original Ratio presets to any EPUB in one click.',
+  }}
+  related={[GUIDES.kindleCoverNotShowing, GUIDES.sendToKindle, USE_CASES.coverAo3, USE_CASES.coverIphone]}
+>
+  <h2>The Short Answer</h2>
+  <table>
+    <thead><tr><th>Destination</th><th>Recommended size</th><th>Ratio</th><th>Format</th></tr></thead>
+    <tbody>
+      <tr><td>Kindle (Send to Kindle, KDP)</td><td>1600 × 2560 px</td><td>1 : 1.6</td><td>JPEG</td></tr>
+      <tr><td>Kobo</td><td>1400 × 2100 px or larger at 2 : 3</td><td>2 : 3</td><td>JPEG</td></tr>
+      <tr><td>Apple Books</td><td>At least 1400 px on the short side; 1400 × 2100 is a safe target</td><td>2 : 3 typical</td><td>JPEG or PNG</td></tr>
+      <tr><td>One file for everywhere</td><td>1600 × 2560 px</td><td>1 : 1.6</td><td>JPEG</td></tr>
+    </tbody>
+  </table>
+  <p>
+    If you are publishing through a store, always check that store’s current cover specifications as well — they change from time to time and may include minimums and maximums for uploads. For personal reading, the sizes above display crisply on every current device.
+  </p>
+
+  <h2>Why Aspect Ratio Matters More Than Pixels</h2>
+  <p>
+    Reading apps show covers in a grid of fixed-shape tiles. If your image’s shape doesn’t match the tile, the app either crops it (cutting off titles) or pads it (adding bars). Two ratios cover nearly everything:
+  </p>
+  <ul>
+    <li><strong>1 : 1.6</strong> (e.g. 1600 × 2560) — close to the shape of Kindle screens and Amazon’s recommendation.</li>
+    <li><strong>2 : 3</strong> (e.g. 1400 × 2100) — the classic paperback shape, used widely by Kobo, Apple Books and print-derived covers.</li>
+  </ul>
+  <p>
+    The difference is small: a 2 : 3 cover shown in a 1 : 1.6 slot loses a thin strip at the sides, or gains thin bars. Keep titles and faces away from the outer 5% of the image and either ratio will look fine anywhere.
+  </p>
+
+  <h2>Pixels: Enough, But Not Too Many</h2>
+  <p>
+    E-ink devices have high pixel density, and phone and tablet apps render covers large on detail pages. Under about 1000 pixels tall, covers start to look soft. Above about 4000 pixels, you gain nothing visible but make the book heavier, slow down page turns on older devices, and risk hitting email attachment limits.
+  </p>
+  <ul>
+    <li><strong>Minimum worth using:</strong> about 1000 × 1600.</li>
+    <li><strong>Sweet spot:</strong> 1400–1600 wide.</li>
+    <li><strong>Upper bound:</strong> 4000 px on the long side (ChapterBind’s limit).</li>
+  </ul>
+  <p>
+    Don’t upscale a small image to hit a number — enlarging a 600-pixel image to 1600 just makes a bigger blurry picture. ChapterBind warns when the source is being upscaled heavily.
+  </p>
+
+  <h2>JPEG or PNG?</h2>
+  <ul>
+    <li><strong>JPEG</strong> for illustrations, photos and painted art. At quality 85–90 a 1600 × 2560 cover is typically 300 KB–1.5 MB.</li>
+    <li><strong>PNG</strong> for flat graphics, pixel art or text-only title cards, where JPEG would add blotchy edges.</li>
+    <li><strong>Avoid</strong> WebP, HEIC, AVIF, SVG and CMYK JPEGs as the cover image — support is patchy on e-readers, especially Kindle.</li>
+  </ul>
+  <p>
+    Whatever you choose, the file extension and the <code>media-type</code> in the EPUB must match the real format — a mismatch is one of the causes in <a href={GUIDES.kindleCoverNotShowing.href}>why EPUB covers don’t show on Kindle</a>.
+  </p>
+
+  <h2>Fitting Art That Isn’t the Right Shape</h2>
+  <p>You have three options when your art isn’t 1 : 1.6 or 2 : 3:</p>
+  <ol>
+    <li><strong>Fill (crop):</strong> scale until the frame is covered and crop the overflow. Best for portrait art that is almost the right shape. Drag to choose what stays in frame.</li>
+    <li><strong>Fit (pad):</strong> scale until the whole image fits and fill the remaining space with a background colour. Best for square or landscape art you don’t want to cut.</li>
+    <li><strong>Original Ratio:</strong> keep the image’s own shape and let the reading app decide how to show it. Good for archival copies; least predictable in library grids.</li>
+  </ol>
+
+  <h2>Greyscale Check for E-Ink</h2>
+  <p>
+    Kindle Paperwhite, Kobo Clara and most e-ink readers show covers in 16 shades of grey. Red text on a green background can collapse into one grey. Before finalising, view the cover in greyscale (any image editor, or your phone’s accessibility colour filters) and make sure the title still stands out.
+  </p>
+
+  <h2>Applying the Size to an Existing EPUB</h2>
+  <p>
+    Open the book in the <a href={CORE_TOOLS.coverChanger.href}>EPUB Cover Changer</a>, choose the image, click a preset — <em>Kindle KDP (1600×2560)</em>, <em>Kobo / Standard (1400×2100)</em> or <em>Original Ratio</em> — pick Fill or Fit, and save. The new cover is written as JPEG or PNG with both Kindle and EPUB 3 cover declarations.
+  </p>
+</GuideLayout>

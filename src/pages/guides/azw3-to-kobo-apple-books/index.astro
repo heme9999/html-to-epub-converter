@@ -1,0 +1,99 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.azw3ToKobo;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="Switching from a Kindle to a Kobo or to Apple Books doesn’t mean abandoning the Kindle-format files you legitimately own without DRM. AZW3 files can be converted to EPUB, which both platforms read natively. The key is being clear about which files are DRM-free, converting them cleanly, and loading them the right way on the new device."
+  cta={{
+    href: CORE_TOOLS.azw3ToEpub.href,
+    label: 'Convert AZW3 to EPUB',
+    text: 'DRM-free AZW3, KF8 or MOBI? Convert to EPUB 3 with cover and images kept, right in your browser.',
+  }}
+  related={[GUIDES.epubVsMobi, GUIDES.coverSize, GUIDES.localVsCloud, USE_CASES.coverNoCalibre]}
+  howTo={{
+    name: 'Move DRM-free AZW3 books to Kobo or Apple Books',
+    steps: [
+      { name: 'Collect DRM-free AZW3 files', text: 'Gather AZW3/MOBI files from DRM-free sources such as publishers, bundles or your own Calibre exports.' },
+      { name: 'Convert to EPUB 3', text: 'Open each file in the AZW3 to EPUB converter and export EPUB 3.' },
+      { name: 'Check the cover', text: 'If the cover is missing or low quality, open the EPUB in the cover changer and apply a new one.' },
+      { name: 'Load onto Kobo', text: 'Connect the Kobo by USB and copy the EPUB files to the device.' },
+      { name: 'Add to Apple Books', text: 'Open the EPUB on Mac, iPhone or iPad and add it to Books.' },
+    ],
+  }}
+>
+  <h2>Step 1: Know Which of Your Files Are DRM-Free</h2>
+  <p>
+    This is the part most guides skip. <strong>Books bought from the Kindle Store are, in almost all cases, DRM-protected</strong>, including the copies you get through “Download &amp; Transfer via USB”. They are licensed to Amazon devices, and ChapterBind — like any legitimate converter — will not remove that protection.
+  </p>
+  <p>DRM-free AZW3 or MOBI files usually come from:</p>
+  <ul>
+    <li>publishers and authors who sell DRM-free (many indie authors, some technical publishers, story bundles);</li>
+    <li>files you created yourself with Kindle Create, Kindle Previewer, KindleGen or Calibre;</li>
+    <li>public-domain sources that offer Kindle downloads;</li>
+    <li>AZW3 exports from fan-fiction archives.</li>
+  </ul>
+  <p>
+    Not sure? Drop the file into the converter. ChapterBind reads the encryption flag in the file header first and tells you within a second whether it is DRM-protected, without converting anything.
+  </p>
+
+  <h2>Step 2: Convert AZW3 to EPUB 3</h2>
+  <ol>
+    <li>Open the <a href={CORE_TOOLS.azw3ToEpub.href}>AZW3 to EPUB converter</a>.</li>
+    <li>Drop your <code>.azw3</code>, <code>.kf8</code> or <code>.mobi</code> file. Title, author, chapter list, excerpt and cover are shown for a quick sanity check.</li>
+    <li>Choose <strong>EPUB 3</strong> as the output and adjust title or author if needed.</li>
+    <li>Convert and download. The EPUB includes a navigation TOC, the original chapter images and the cover declared for both EPUB 3 and older readers.</li>
+  </ol>
+  <p>
+    Because AZW3 internally already uses HTML and CSS, most formatting survives well. Very old MOBI files have simpler formatting to begin with, and the EPUB reflects that.
+  </p>
+
+  <h3>What Survives the Conversion</h3>
+  <ul>
+    <li><strong>Kept:</strong> chapter text and order, headings, bold/italic, lists, links between chapters, JPEG/PNG images, title, author and language.</li>
+    <li><strong>Simplified:</strong> Kindle-specific layout tricks and some complex tables, which are rewritten as plain reflowable HTML.</li>
+    <li><strong>Not carried over:</strong> your Kindle highlights, notes and reading position — those live in your Amazon account, not in the file.</li>
+  </ul>
+
+  <h2>Step 3: Fix the Cover if Needed</h2>
+  <p>
+    Some older Kindle files carry a tiny thumbnail rather than a full cover. If the result looks blurry in your new library, click <strong>Change EPUB Cover →</strong> on the export card and apply a proper image with the <em>Kobo / Standard (1400×2100)</em> preset. Only the cover changes; chapters stay untouched. Sizes are explained in the <a href={GUIDES.coverSize.href}>EPUB cover size guide</a>.
+  </p>
+
+  <h2>Step 4a: Load the EPUB onto a Kobo</h2>
+  <ol>
+    <li>Connect the Kobo to your computer with USB and tap <strong>Connect</strong> on the device.</li>
+    <li>Open the <strong>KOBOeReader</strong> drive and copy the EPUB files into it (a folder such as <code>Books/</code> is fine).</li>
+    <li>Eject the drive. The Kobo imports the books and shows them in <strong>My Books</strong>.</li>
+  </ol>
+  <p class="callout">
+    Optional: renaming a file from <code>book.epub</code> to <code>book.kepub.epub</code> makes the Kobo use its own “kepub” renderer, which gives faster page turns and better reading statistics. Test with one book first — a few complex layouts render better in the standard EPUB engine.
+  </p>
+  <p>Kobo Desktop and wireless options such as Dropbox integration on some models also work, but USB is the most predictable.</p>
+
+  <h2>Step 4b: Add the EPUB to Apple Books</h2>
+  <ul>
+    <li><strong>Mac:</strong> double-click the EPUB, or drag it into the Books app. With iCloud enabled for Books, it syncs to your iPhone and iPad.</li>
+    <li><strong>iPhone / iPad:</strong> save the EPUB to the Files app, tap it, then use <strong>Share → Books</strong>.</li>
+    <li><strong>AirDrop:</strong> sending an EPUB to an iPhone offers to open it in Books directly.</li>
+  </ul>
+
+  <h2>Doing a Whole Library</h2>
+  <p>
+    The browser converter handles one book at a time, which is fine for a few dozen titles. For hundreds of DRM-free files, Calibre’s batch conversion is more practical; the trade-off is installing desktop software and letting Calibre restyle the books. Many people use both: Calibre for bulk, a browser tool for one-off books and for anything they’d rather not import into a library.
+  </p>
+
+  <h2>Common Problems</h2>
+  <table>
+    <thead><tr><th>Problem</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>“DRM_PROTECTED” message</td><td>The file is encrypted; it cannot be converted.</td></tr>
+      <tr><td>Kobo doesn’t show the book</td><td>File copied while syncing, or still has <code>.azw3</code> extension — Kobo needs EPUB.</td></tr>
+      <tr><td>Blank cover in Apple Books</td><td>Original file had no real cover; add one with the cover changer.</td></tr>
+      <tr><td>Odd fonts on Kobo</td><td>Try the other renderer (rename to or from <code>.kepub.epub</code>).</td></tr>
+    </tbody>
+  </table>
+</GuideLayout>

@@ -1,103 +1,91 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ConverterApp from '@/components/ConverterApp';
-import { SITE } from '@/config/site';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedLinks from '@/components/seo/RelatedLinks.astro';
+import { CORE_TOOLS, GUIDES, GUIDE_HUBS, USE_CASES } from '@/config/site';
+import { faqPageSchema, webApplicationSchema, type FaqItem } from '@/lib/seo/schema';
 
-const pageTitle = 'HTML to EPUB Converter – Merge Chapters Online | ChapterBind';
+const pageTitle = 'HTML to EPUB Converter – Merge Chapters & Saved Webpages';
 const pageDescription =
-  'Convert single or multiple HTML files and local images into a reflowable EPUB 3 ebook in your browser. Reorder chapters, preview TOC, and download free.';
+  'Merge up to 30 HTML chapters, saved webpages with their _files image folders, or pasted articles into one clean EPUB 3 with a TOC. Free, browser-local, no upload.';
 
-const webAppSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'ChapterBind HTML to EPUB Converter',
-  url: `${SITE.baseUrl}/html-to-epub/`,
-  applicationCategory: 'UtilitiesApplication',
-  operatingSystem: 'Any',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-  description: pageDescription,
-  featureList: [
-    'Convert single or multiple HTML/HTM files into a reflowable EPUB 3 ebook',
-    'Paste HTML snippets or copied web articles directly without saving files first',
-    'Import companion folders and match relative JPEG/PNG local images (plus WebP/GIF/BMP conversion)',
-    'Reorder, rename, and remove chapters with drag-and-drop or up/down buttons',
-    'Clean webpage boilerplate (menus, sidebars, cookie banners) and untrusted scripts in browser',
-  ],
-};
-
-const faqItems = [
+const faqItems: FaqItem[] = [
   {
     q: 'Can I merge multiple HTML files into one EPUB book?',
-    a: 'Yes. Select multiple .html or .htm files—or an entire saved folder—and arrange them in the left chapter panel. Each file becomes a separate XHTML chapter in the EPUB 3 spine and Table of Contents.',
+    a: 'Yes — up to 30 HTML chapters per book. Select all the files at once (or a whole folder); each becomes its own XHTML chapter in the spine. Drag to reorder, rename titles inline, and a nested Table of Contents is generated from your h1–h3 headings.',
   },
   {
-    q: 'How do local images inside saved web pages get packaged?',
-    a: 'When you select both the HTML file and its companion image folder, ChapterBind matches relative <img src="..."> paths against your imported JPEG and PNG files, bundles them into EPUB/images/, and rewrites links cleanly.',
+    q: 'How do I keep the images from a saved webpage?',
+    a: 'Save the page with “Webpage, Complete” so the browser writes page.html plus a page_files/ folder. Then use Select Folder on the folder that contains both. ChapterBind matches every relative <img src> against the files you selected and packs them into the EPUB.',
+  },
+  {
+    q: 'What does “paste article” cleanup remove?',
+    a: 'With Reader Cleanup on, navigation bars, sidebars, cookie banners, share buttons, scripts, forms, iframes and inline styles are stripped, leaving headings, paragraphs, lists, tables, code blocks and images in a reflowable layout.',
   },
   {
     q: 'Are my HTML files or images uploaded to a server?',
-    a: 'No. HTML parsing, DOM sanitization, image matching, and EPUB ZIP packaging run inside your browser tab. You can confirm zero file uploads in your browser Network inspector during conversion.',
+    a: 'No. Parsing, sanitizing, image matching and ZIP packaging all happen in your browser tab. Open your browser’s Network panel during conversion and you will see no file upload requests.',
   },
   {
-    q: 'Why does the converted EPUB look simpler than the original webpage?',
-    a: 'Web pages rely on fixed-pixel sidebars, JavaScript widgets, and external CSS that break on e-ink screens. ChapterBind targets clean, reflowable EPUB 3 typography so text wraps comfortably across font sizes.',
+    q: 'Why are some images missing after conversion?',
+    a: 'Usually the image is a remote https:// URL (ChapterBind never downloads from the web) or the relative path does not match a file you imported. Missing paths are listed in the Diagnostics panel, where you can attach the file directly.',
   },
   {
-    q: 'What happens if an image is missing or a link points to an unimported page?',
-    a: 'Missing local images and unresolved internal HTML links appear as non-blocking warnings. You can attach the missing image inline before export or continue with readable fallback text.',
-  },
-  {
-    q: 'Which image formats and file limits apply?',
-    a: 'JPEG and PNG images are packaged directly; WebP, GIF, and BMP images are converted to PNG in supported browsers. Limits are 50 total files, 30 chapters, 5 MB per HTML file, 10 MB / 16 MP per image, and 50 MB total.',
+    q: 'What are the size limits?',
+    a: '50 files, 30 chapters, 5 MB per HTML file, 10 MB / 16 MP per image and 50 MB per project. JPEG and PNG are packed as-is; WebP, GIF and BMP are converted to PNG.',
   },
 ];
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqItems.map((item) => ({
-    '@type': 'Question',
-    name: item.q,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: item.a,
-    },
-  })),
-};
+const structuredData = [
+  webApplicationSchema({
+    name: 'ChapterBind HTML to EPUB Converter',
+    path: CORE_TOOLS.htmlToEpub.href,
+    description: pageDescription,
+    featureList: [
+      'Merge up to 30 HTML chapters into one EPUB 3 with nested TOC',
+      'Package saved-webpage _files image folders with relative paths intact',
+      'Paste copied articles and strip menus, sidebars, banners and scripts',
+      'Drag-and-drop chapter ordering and inline title editing',
+      'Runs locally in the browser with no upload',
+    ],
+  }),
+  faqPageSchema(faqItems),
+];
 ---
 
 <BaseLayout
   title={pageTitle}
   description={pageDescription}
-  canonicalPath="/html-to-epub/"
-  structuredData={[webAppSchema, faqSchema]}
+  canonicalPath={CORE_TOOLS.htmlToEpub.href}
+  structuredData={structuredData}
+  breadcrumbs={[{ name: 'HTML to EPUB Converter', path: CORE_TOOLS.htmlToEpub.href }]}
 >
   {/* Compact Above-the-Fold Hero */}
   <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
     <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <div class="mb-1 text-xs font-semibold text-[#6e6e73]">
-          <a href="/" class="hover:text-[#0a84ff] hover:underline">ChapterBind EPUB Studio</a>
+          <a href="/" class="hover:text-[#0a84ff] hover:underline">Home</a>
           <span aria-hidden="true" class="mx-1.5">/</span>
-          <span class="text-[#1d1d1f]">HTML to EPUB</span>
+          <span class="text-[#1d1d1f]">HTML to EPUB Converter</span>
         </div>
         <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
-          HTML to EPUB Converter
+          HTML to EPUB Converter &amp; Chapter Merger
         </h1>
         <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
-          Import HTML chapters, pasted articles, and local images, edit chapter order, cover, and Table of Contents, preview safely, and export an EPUB 3 ebook directly in your browser.
+          Merge up to <strong>30 HTML chapters</strong>, a saved webpage with its <code>_files</code> image folder, or a pasted article into one clean EPUB 3 — sorted, cleaned and packed in your browser.
         </p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs text-[#6e6e73]">
         <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
-          No sign-up required
+          Up to 30 chapters · 50 MB
         </span>
         <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
-          EPUB 3.0 / 3.3 output
+          Local _files images kept
+        </span>
+        <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
+          Zero uploads
         </span>
       </div>
     </div>
@@ -120,6 +108,30 @@ const faqSchema = {
 
   {/* Below-the-fold Documentation & SEO Structure */}
   <div class="mx-auto mt-8 max-w-7xl space-y-12 px-4 sm:px-6">
+    <section aria-labelledby="focus-heading" class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <h2 id="focus-heading" class="sr-only">What this HTML to EPUB converter is built for</h2>
+      <article class="rounded-2xl border border-black/10 bg-white p-6">
+        <h3 class="text-lg font-bold text-[#1d1d1f]">Merge up to 30 HTML Chapters</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[#515154]">
+          Select every chapter file in one go. Each file becomes its own spine item, chapter titles are read from the first heading, and you can drag or use ↑ / ↓ to set the reading order before export. Cross-links like <code>chapter2.html#notes</code> are rewritten to the matching EPUB chapter.
+        </p>
+        <a href={USE_CASES.mergeHtml.href} class="mt-3 inline-block text-sm font-semibold text-[#0a84ff] hover:underline">Merge HTML files guide &amp; tool →</a>
+      </article>
+      <article class="rounded-2xl border border-black/10 bg-white p-6">
+        <h3 class="text-lg font-bold text-[#1d1d1f]">Pack Saved Webpages with Their <code>_files</code> Folder</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[#515154]">
+          “Save Page As → Webpage, Complete” writes <code>page.html</code> plus <code>page_files/</code>. Choose <strong>Select Folder</strong> on the parent directory and every relative image is matched, renamed safely and embedded — no broken picture icons on your e-reader.
+        </p>
+        <a href={USE_CASES.savedWebpage.href} class="mt-3 inline-block text-sm font-semibold text-[#0a84ff] hover:underline">Saved webpage to EPUB →</a>
+      </article>
+      <article class="rounded-2xl border border-black/10 bg-white p-6">
+        <h3 class="text-lg font-bold text-[#1d1d1f]">Paste an Article and Strip the Clutter</h3>
+        <p class="mt-2 text-sm leading-relaxed text-[#515154]">
+          Click <strong>Paste HTML / Text</strong>, paste a copied article, and Reader Cleanup removes menus, sidebars, cookie banners, share widgets, scripts and inline styles — leaving headings, paragraphs, tables and images that reflow on any screen.
+        </p>
+        <a href={GUIDES.missingImages.href} class="mt-3 inline-block text-sm font-semibold text-[#0a84ff] hover:underline">Fix missing images →</a>
+      </article>
+    </section>
     {/* How It Works */}
     <section aria-labelledby="how-to-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
       <h2 id="how-to-heading" class="text-2xl font-bold text-[#1d1d1f]">
@@ -303,94 +315,17 @@ const faqSchema = {
       </div>
     </section>
 
-    {/* FAQ */}
-    <section aria-labelledby="faq-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="faq-heading" class="text-2xl font-bold text-[#1d1d1f]">
-        Frequently Asked Questions
-      </h2>
-      <div class="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-        {faqItems.map((item) => (
-          <article class="rounded-xl border border-black/8 bg-[#f5f5f7]/50 p-4">
-            <h3 class="text-sm font-bold text-[#1d1d1f]">{item.q}</h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">{item.a}</p>
-          </article>
-        ))}
-      </div>
-    </section>
+    <FaqSection heading="HTML to EPUB FAQ" items={faqItems} />
 
-    {/* Internal Links to Companion Tools & Guides */}
-    <section aria-labelledby="guides-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
-      <h2 id="guides-heading" class="text-xl font-bold text-[#1d1d1f]">
-        More EPUB Studio Tools &amp; Guides
-      </h2>
-      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-        <a
-          href="/epub-to-mobi/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            EPUB to MOBI Converter →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Need legacy Kindle <code>.mobi</code> format for USB sideloading or older devices? Convert your EPUB in seconds.
-          </p>
-        </a>
-        <a
-          href="/epub-cover-converter/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            EPUB Cover Converter →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Inspect existing cover art, replace or add a cover with Fit/Fill framing, and save a clean updated EPUB.
-          </p>
-        </a>
-        <a
-          href="/azw3-converter/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            AZW3 Converter →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Convert DRM-free Kindle <code>.azw3</code> / <code>.kf8</code> / <code>.mobi</code> ebooks to EPUB 3, MOBI, or HTML.
-          </p>
-        </a>
-        <a
-          href="/how-to-convert-html-to-epub/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            How to Convert HTML to EPUB with Images &amp; Chapters →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Learn how to save web pages cleanly, organize local image folders, order chapters, and sideload EPUB files to Apple Books, Kindle, and Kobo.
-          </p>
-        </a>
-        <a
-          href="/html-to-epub-troubleshooting/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            HTML to EPUB Troubleshooting: Missing Images &amp; TOC Fixes →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Fix missing relative image paths, broken internal anchor links, duplicate IDs, and unexpected layout changes in reflowable e-readers.
-          </p>
-        </a>
-        <a
-          href="/"
-          class="block rounded-xl border border-black/10 bg-[#f5f5f7]/60 p-4 no-underline transition-colors hover:border-[#0a84ff]"
-        >
-          <div class="text-sm font-bold text-[#0a84ff]">
-            All ChapterBind EPUB Tools →
-          </div>
-          <p class="mt-1 text-xs text-[#515154]">
-            Explore the full browser-based EPUB Converter &amp; Ebook Maker studio.
-          </p>
-        </a>
-      </div>
-    </section>
+    <RelatedLinks
+      links={[
+        USE_CASES.mergeHtml,
+        USE_CASES.savedWebpage,
+        GUIDES.missingImages,
+        GUIDES.brokenToc,
+        GUIDE_HUBS.htmlHowTo,
+        CORE_TOOLS.coverChanger,
+      ]}
+    />
   </div>
 </BaseLayout>

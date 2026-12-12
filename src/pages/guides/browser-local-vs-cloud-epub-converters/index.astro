@@ -1,0 +1,90 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, INFO_PAGES, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.localVsCloud;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="Most “free online EPUB converter” sites work the same way: you upload your file, their server converts it, you download the result. For a public-domain novel that’s fine. For an unpublished manuscript, a client’s document or a review copy under embargo, it means handing a full copy to a server you know nothing about. Browser-local conversion is a different architecture, and it’s worth understanding the difference."
+  cta={{
+    href: CORE_TOOLS.htmlToEpub.href,
+    label: 'Convert a draft locally',
+    text: 'Turn HTML drafts into EPUB without uploading them. The converter runs entirely inside this browser tab.',
+  }}
+  related={[GUIDES.azw3ToKobo, USE_CASES.mergeHtml, USE_CASES.coverNoCalibre, INFO_PAGES.privacy]}
+>
+  <h2>What Happens When You Upload to a Cloud Converter</h2>
+  <ol>
+    <li>Your file travels over the internet to the service’s server (encrypted in transit if the site uses HTTPS).</li>
+    <li>It is written to disk or object storage so a conversion process can read it.</li>
+    <li>The converted output is written to storage too, and a download link is created.</li>
+    <li>Both files stay there until a cleanup job deletes them — after an hour, a day, or “eventually”, depending on the service.</li>
+  </ol>
+  <p>
+    Each of those steps can be perfectly well run. The issue is that you can’t verify any of it. You are trusting the operator’s retention policy, their security, any third-party storage or analytics they use, and whoever they might be required to share data with. Many free converters are funded by ads and don’t publish a meaningful privacy policy at all.
+  </p>
+
+  <h2>Who Should Care</h2>
+  <ul>
+    <li><strong>Authors</strong> with unpublished drafts. A leaked manuscript can complicate publishing deals and contests that require unpublished work.</li>
+    <li><strong>Editors and beta readers</strong> handling someone else’s work under an informal confidentiality expectation.</li>
+    <li><strong>Professionals</strong> converting internal documentation, reports or course material that belongs to an employer or client.</li>
+    <li><strong>Fan-fiction writers</strong> who don’t want drafts or locked works copied onto unknown servers.</li>
+    <li><strong>Anyone</strong> converting personal notes, journals or research.</li>
+  </ul>
+
+  <h2>How Browser-Local Conversion Works</h2>
+  <p>
+    A browser-local tool ships the converter itself to you as JavaScript. When you choose a file, the browser reads it into the page’s memory and the code processes it there — parsing HTML, resizing images, building the ZIP — and then hands the result back as a download. The file never leaves your device because there is nowhere for it to go: the site has no upload endpoint.
+  </p>
+  <p>
+    ChapterBind is built this way. Every tool — <a href={CORE_TOOLS.htmlToEpub.href}>HTML to EPUB</a>, <a href={CORE_TOOLS.coverChanger.href}>EPUB Cover Changer</a>, <a href={CORE_TOOLS.azw3ToEpub.href}>AZW3 to EPUB</a> and <a href={CORE_TOOLS.epubToMobi.href}>EPUB to MOBI</a> — is static files served from a CDN.
+  </p>
+
+  <h2>How to Verify a Tool Doesn’t Upload Your File</h2>
+  <p>You don’t have to take anyone’s word for it. Two checks take under a minute:</p>
+  <h3>Check 1: Watch the network</h3>
+  <ol>
+    <li>Open the converter page and press <code>F12</code> (or <code>Cmd+Option+I</code> on Mac) to open developer tools.</li>
+    <li>Go to the <strong>Network</strong> tab and clear it.</li>
+    <li>Load your file and run the conversion.</li>
+    <li>Look for requests with a large size or a <code>POST</code> method. A local tool shows none; an upload tool shows your file going out.</li>
+  </ol>
+  <h3>Check 2: Go offline</h3>
+  <ol>
+    <li>Load the converter page.</li>
+    <li>Turn off Wi-Fi or enable airplane mode.</li>
+    <li>Convert a file. If it still works, the processing is happening on your device.</li>
+  </ol>
+
+  <h2>Trade-offs, Honestly</h2>
+  <table>
+    <thead><tr><th></th><th>Cloud converter</th><th>Browser-local</th></tr></thead>
+    <tbody>
+      <tr><td>Privacy</td><td>Depends on the operator</td><td>File stays on your device</td></tr>
+      <tr><td>Heavy jobs (OCR, PDF reflow)</td><td>Can use big servers</td><td>Limited by your device</td></tr>
+      <tr><td>Size limits</td><td>Set by service plan</td><td>Set by device memory (ChapterBind: 50 MB)</td></tr>
+      <tr><td>Works offline</td><td>No</td><td>Yes, once the page is loaded</td></tr>
+      <tr><td>Speed for typical books</td><td>Upload + queue + download</td><td>Usually a few seconds</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Local tools can’t do everything. Converting scanned PDFs to reflowable EPUB, for example, needs OCR and layout analysis that is impractical in a browser — which is why ChapterBind doesn’t offer PDF conversion rather than doing it badly. For structured formats like HTML, EPUB, MOBI and AZW3, local processing is fast and complete.
+  </p>
+
+  <h2>What Browser-Local Doesn’t Protect Against</h2>
+  <p>
+    Local processing removes the server from the picture, but your own device still matters. Browser extensions with permission to read every page can see what a page sees; a shared or work-managed computer may be monitored; and downloaded EPUBs land in your normal Downloads folder. For truly sensitive drafts, use a private window with extensions disabled and move the finished file somewhere you control.
+  </p>
+
+  <h2>Other Privacy-Friendly Habits</h2>
+  <ul>
+    <li>Prefer desktop tools (like Calibre) or browser-local tools for anything unpublished.</li>
+    <li>When you must use a cloud service, read its retention policy and choose one that deletes files promptly.</li>
+    <li>Strip personal metadata (author email, file paths) from drafts before sharing the EPUB itself.</li>
+    <li>Keep the original and the converted copy in places you control.</li>
+  </ul>
+  <p>ChapterBind’s own data practices are documented in the <a href={INFO_PAGES.privacy.href}>privacy policy</a>.</p>
+</GuideLayout>

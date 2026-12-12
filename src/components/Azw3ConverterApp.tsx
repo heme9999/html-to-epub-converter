@@ -513,11 +513,11 @@ export default function Azw3ConverterApp() {
                     type="button"
                     onClick={async () => {
                       await saveCoverHandoffEpub(result.fileName || 'book.epub', result.bytes!);
-                      window.location.assign('/epub-cover-converter/?from=converter');
+                      window.location.assign('/epub-cover-changer/?from=converter');
                     }}
                     className="btn-tactile mt-2 flex min-h-[40px] w-full items-center justify-center rounded-xl border border-emerald-700/30 bg-white px-4 py-2 text-xs font-semibold text-emerald-950 shadow-2xs hover:border-[#0a84ff] hover:text-[#0a84ff]"
                   >
-                    Edit EPUB Cover →
+                    Change EPUB Cover →
                   </button>
                 )}
 

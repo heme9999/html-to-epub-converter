@@ -1,0 +1,104 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES } from '@/config/site';
+
+const guide = GUIDES.epubVsMobi;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="For years the advice was “Kindle needs MOBI”. That changed when Amazon started accepting EPUB through Send to Kindle and stopped accepting MOBI there. Today the right format depends on how the book gets onto your Kindle, not which Kindle you own. This guide breaks it down by route and device."
+  cta={{
+    href: CORE_TOOLS.epubToMobi.href,
+    label: 'EPUB to MOBI (USB only)',
+    text: 'Sideloading to an older Kindle over USB? That is the one case where you still need MOBI — convert locally here.',
+  }}
+  related={[GUIDES.sendToKindle, GUIDES.azw3ToKobo, GUIDES.kindleCoverNotShowing, CORE_TOOLS.azw3ToEpub]}
+>
+  <h2>The One-Line Answer</h2>
+  <p>
+    <strong>If you use Send to Kindle (website, email or app), send EPUB. If you copy files over a USB cable, use MOBI or AZW3.</strong>
+  </p>
+
+  <h2>What the Formats Actually Are</h2>
+  <table>
+    <thead><tr><th></th><th>EPUB</th><th>MOBI</th><th>AZW3 (KF8)</th></tr></thead>
+    <tbody>
+      <tr><td>Owner</td><td>Open W3C standard</td><td>Mobipocket, later Amazon</td><td>Amazon</td></tr>
+      <tr><td>Built on</td><td>XHTML, CSS, ZIP</td><td>PalmDOC database, old HTML subset</td><td>PalmDOC container with HTML5/CSS3 subset</td></tr>
+      <tr><td>Styling</td><td>Full CSS</td><td>Very limited</td><td>Good</td></tr>
+      <tr><td>Kindle support</td><td>Via Send to Kindle (converted by Amazon)</td><td>All Kindles over USB</td><td>Most Kindles over USB</td></tr>
+      <tr><td>Other readers</td><td>Kobo, Apple Books, Google Play Books, almost everything</td><td>Few</td><td>Calibre, few others</td></tr>
+    </tbody>
+  </table>
+  <p>
+    MOBI is the oldest of the three. It handles plain text, basic formatting, images and a TOC, but no modern CSS. It still works on every Kindle ever made, which is its remaining strength.
+  </p>
+
+  <h2>Route 1: Send to Kindle → Use EPUB</h2>
+  <p>
+    When you send an EPUB through Amazon’s service, Amazon converts it into its own format server-side, keeps it in your library and syncs it to all your devices and apps. Advantages:
+  </p>
+  <ul>
+    <li>Better typography than MOBI, because the richer EPUB source is converted with Amazon’s current pipeline.</li>
+    <li>Cloud backup, sync of last page read, highlights and notes across devices.</li>
+    <li>Works with every Kindle that is registered to your account and can connect to Wi-Fi.</li>
+  </ul>
+  <p>
+    MOBI files are no longer accepted by Send to Kindle. If you only have a MOBI and want it in your library, convert it to EPUB first — <a href={CORE_TOOLS.azw3ToEpub.href}>the AZW3 to EPUB tool</a> also accepts DRM-free MOBI.
+  </p>
+  <p>See the step-by-step: <a href={GUIDES.sendToKindle.href}>how to send EPUB files to Kindle</a>.</p>
+
+  <h2>Route 2: USB Sideloading → Use MOBI (or AZW3)</h2>
+  <p>Kindle e-readers can’t open an EPUB file from their own storage. Over USB you need a Kindle format. Choose MOBI when:</p>
+  <ul>
+    <li>the Kindle is an older model, never registered or permanently offline;</li>
+    <li>you want the file to stay off Amazon’s servers entirely;</li>
+    <li>you are loading the same file onto several old devices quickly.</li>
+  </ul>
+  <p>
+    AZW3 gives better formatting on Kindles that support it, but MOBI is the safest “opens everywhere” choice for legacy hardware. Plug the Kindle in, open the drive, and drop the file into <code>documents/</code>.
+  </p>
+
+  <h2>Where AZW3 and KFX Fit In</h2>
+  <p>
+    <strong>AZW3</strong> (also called KF8) replaced MOBI as Amazon’s main format around 2011. It supports far more CSS — embedded fonts, floats, better tables — and is what tools like Calibre produce when you ask for a “Kindle” file today. If your Kindle is from roughly the last decade and you sideload over USB, AZW3 gives nicer formatting than MOBI.
+  </p>
+  <p>
+    <strong>KFX</strong> is the newer format Amazon uses for store books and for many documents delivered through Send to Kindle. It enables enhanced typesetting (better hyphenation, ligatures, drop caps). You never need to produce KFX yourself: sending an EPUB lets Amazon create it for you.
+  </p>
+
+  <h2>Common Misconceptions</h2>
+  <ul>
+    <li><strong>“Kindles can’t read EPUB.”</strong> True for files copied over USB, false for Send to Kindle — there EPUB is the preferred input.</li>
+    <li><strong>“MOBI is smaller, so it’s better.”</strong> File size barely matters on modern devices; the typography loss is more noticeable.</li>
+    <li><strong>“Converting EPUB to MOBI first gives Amazon a cleaner file.”</strong> It does the opposite — Amazon gets less information to work with, and Send to Kindle won’t accept the MOBI anyway.</li>
+    <li><strong>“Calibre is required.”</strong> It is one option; browser tools handle single-book conversions without installing anything.</li>
+  </ul>
+
+  <h2>Device-by-Device Cheat Sheet</h2>
+  <table>
+    <thead><tr><th>Situation</th><th>Send</th></tr></thead>
+    <tbody>
+      <tr><td>Any current Kindle, online, registered</td><td>EPUB via Send to Kindle</td></tr>
+      <tr><td>Kindle app on iPhone, Android, Mac, PC</td><td>EPUB via Send to Kindle</td></tr>
+      <tr><td>Older Kindle, no Wi-Fi or not registered</td><td>MOBI over USB</td></tr>
+      <tr><td>Kindle you want kept offline for privacy</td><td>MOBI or AZW3 over USB</td></tr>
+      <tr><td>Kobo, Apple Books, PocketBook, Google Play Books</td><td>EPUB (never MOBI)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Covers Behave Differently by Route</h2>
+  <ul>
+    <li><strong>EPUB via Send to Kindle:</strong> the cover comes from the EPUB’s cover declaration. Include the EPUB 2 <code>&lt;meta name="cover"&gt;</code> tag or you may get a grey placeholder — see <a href={GUIDES.kindleCoverNotShowing.href}>EPUB cover not showing on Kindle</a>.</li>
+    <li><strong>MOBI over USB:</strong> the cover is referenced from the MOBI’s EXTH header. Some firmware versions hide thumbnails of sideloaded personal documents after syncing; this is a device behaviour, not a file defect.</li>
+  </ul>
+
+  <h2>Converting Between Them</h2>
+  <ul>
+    <li><strong>EPUB → MOBI</strong> for USB: <a href={CORE_TOOLS.epubToMobi.href}>EPUB to MOBI converter</a>.</li>
+    <li><strong>MOBI or AZW3 → EPUB</strong> for Send to Kindle, Kobo or Apple Books: <a href={CORE_TOOLS.azw3ToEpub.href}>AZW3 to EPUB converter</a> (DRM-free only).</li>
+    <li><strong>HTML → EPUB</strong> for web articles and drafts: <a href={CORE_TOOLS.htmlToEpub.href}>HTML to EPUB converter</a>.</li>
+  </ul>
+  <p>All three run locally in the browser, so the files never leave your device.</p>
+</GuideLayout>

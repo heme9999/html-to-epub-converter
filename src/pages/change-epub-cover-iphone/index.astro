@@ -1,0 +1,107 @@
+---
+import ScenarioLayout from '@/layouts/ScenarioLayout.astro';
+import EpubCoverChangerApp from '@/components/EpubCoverChangerApp';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import type { FaqItem } from '@/lib/seo/schema';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Can I change an EPUB cover on iPhone without an app?',
+    a: 'Yes. This page runs in Safari. You pick the EPUB from the Files app, pick the cover from Photos or Files, and Safari saves the new EPUB to your Downloads folder. Nothing to install, no account.',
+  },
+  {
+    q: 'My EPUB is already in Apple Books. How do I get it out?',
+    a: 'Books does not expose its files directly. If the book came from somewhere else (a download, AirDrop, email), use that original file. For books you added yourself, on a Mac you can drag the book out of Books; on iPhone, re-download the original or use Share → Save to Files where the option is offered.',
+  },
+  {
+    q: 'Why does Apple Books still show the old cover?',
+    a: 'Books treats the new file as the same book if the identifier matches and may keep the cached artwork. Delete the old copy from Books (and from iCloud if Books syncs it), then open the new file.',
+  },
+  {
+    q: 'Does this work on iPad too?',
+    a: 'Yes — the same steps in Safari on iPad. The larger screen makes crop adjustment easier, and you can drag an EPUB from Files in Split View straight onto the drop area.',
+  },
+  {
+    q: 'Is there a size limit on iPhone?',
+    a: 'The same 50 MB EPUB limit as on desktop. Very old iPhones with little memory may struggle with large image-heavy books; closing other Safari tabs helps.',
+  },
+];
+
+const howTo = {
+  name: 'Change an EPUB cover on iPhone',
+  steps: [
+    { name: 'Open this page in Safari', text: 'Use Safari (or Chrome) on your iPhone or iPad.' },
+    { name: 'Pick the EPUB in Files', text: 'Tap Choose EPUB and select the book from Files → Downloads, iCloud Drive or On My iPhone.' },
+    { name: 'Pick a cover image', text: 'Choose a photo from Photos or an image from Files, then select a size preset.' },
+    { name: 'Save the new EPUB', text: 'Tap Save Modified EPUB; Safari saves it to Files → Downloads.' },
+    { name: 'Share to Books or Kindle', text: 'Open the file in Files and use the share sheet to send it to Books or the Kindle app.' },
+  ],
+};
+---
+
+<ScenarioLayout
+  title="Change EPUB Cover on iPhone & iPad (No App or Calibre)"
+  description="Change an EPUB cover on iPhone or iPad in Safari: pick the book from Files, choose a photo, save, then share to Apple Books or Kindle. No app, no Calibre, no upload."
+  path={USE_CASES.coverIphone.href}
+  h1="Change an EPUB Cover on iPhone & iPad"
+  lead="There is no built-in way to change an EPUB cover on iOS, and Calibre doesn’t run there. This tool does it right in Safari: Files app in, new EPUB out, then share to Books or Kindle."
+  breadcrumbName="On iPhone"
+  parentTool={CORE_TOOLS.coverChanger}
+  appName="ChapterBind EPUB Cover Changer for iPhone"
+  featureList={[
+    'Runs in iPhone and iPad Safari with no app install',
+    'Reads EPUBs from the Files app and covers from Photos',
+    'Kobo / Standard 1400×2100 preset selected by default for Apple Books',
+    'All processing on the device, no upload',
+  ]}
+  pills={['Safari on iOS', 'Files → Books / Kindle', 'Preset: 1400×2100']}
+  faqItems={faqItems}
+  related={[
+    USE_CASES.coverAo3,
+    USE_CASES.coverKindle,
+    GUIDES.sendToKindle,
+    GUIDES.coverSize,
+    USE_CASES.coverNoCalibre,
+    CORE_TOOLS.coverChanger,
+  ]}
+  howTo={howTo}
+>
+  <EpubCoverChangerApp slot="tool" client:load defaultPreset="kobo" />
+
+  <h2>Step by Step in Safari</h2>
+  <h3>1. Put the EPUB in Files</h3>
+  <p>
+    The picker can read anything in the <strong>Files</strong> app: <em>Downloads</em>, <em>iCloud Drive</em>, <em>On My iPhone</em>, or connected services like Google Drive and Dropbox. If the EPUB arrived by email or Messages, long-press the attachment and choose <strong>Save to Files</strong> first.
+  </p>
+  <h3>2. Choose the EPUB and the cover</h3>
+  <p>
+    Tap <strong>Choose EPUB</strong> in the tool above and browse to the file. Then tap the cover image button: iOS offers <strong>Photo Library</strong>, <strong>Take Photo</strong> and <strong>Choose File</strong>. Photos are converted to JPEG by iOS automatically, including HEIC pictures.
+  </p>
+  <h3>3. Adjust and save</h3>
+  <p>
+    The <em>Kobo / Standard (1400×2100)</em> preset is pre-selected because it suits Apple Books; switch to <em>Kindle KDP</em> if the book is going to Kindle. Drag the preview with one finger to move the crop, then tap <strong>Save Modified EPUB</strong> and confirm <strong>Download</strong>.
+  </p>
+  <h3>4. Open it in Books or send it to Kindle</h3>
+  <p>
+    Tap the blue download arrow in Safari’s address bar (or open <strong>Files → Downloads</strong>), tap the new file, then the share button:
+  </p>
+  <ul>
+    <li><strong>Books</strong> — imports it into Apple Books and syncs it through iCloud if enabled.</li>
+    <li><strong>Kindle</strong> — in recent versions of the Kindle app, sends it to your Kindle library through Send to Kindle.</li>
+  </ul>
+
+  <h2>iOS Limitations to Expect</h2>
+  <ul>
+    <li><strong>Books won’t hand files back.</strong> Keep the original EPUB in Files if you plan to change covers later.</li>
+    <li><strong>Private Browsing</strong> works, but downloads still land in Files → Downloads.</li>
+    <li><strong>Low-memory devices:</strong> books above roughly 30–40 MB with many images can make Safari reload the tab. Close other tabs or use a computer for those.</li>
+    <li><strong>DRM books</strong> bought from Apple Books or other stores cannot be changed.</li>
+  </ul>
+
+  <h2>If Something Doesn’t Look Right</h2>
+  <ul>
+    <li><strong>The EPUB is greyed out in the picker:</strong> it may still be downloading from iCloud — open it once in Files so it downloads fully.</li>
+    <li><strong>Safari opened the EPUB in Books instead of downloading:</strong> go back and long-press the link, then choose <strong>Download Linked File</strong>.</li>
+    <li><strong>Old cover in Books:</strong> delete the previous copy from Books before opening the new one.</li>
+  </ul>
+</ScenarioLayout>

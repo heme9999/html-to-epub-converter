@@ -1,0 +1,107 @@
+---
+import ScenarioLayout from '@/layouts/ScenarioLayout.astro';
+import EpubCoverChangerApp from '@/components/EpubCoverChangerApp';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import type { FaqItem } from '@/lib/seo/schema';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Can Calibre change an EPUB cover without converting the book?',
+    a: 'Yes — editing metadata and using “Embed metadata into book files” or the Polish books tool avoids a full conversion. The catch is that you need Calibre installed, the book must be added to a library, and embedding writes all of Calibre’s metadata for that book into the OPF, not just the cover.',
+  },
+  {
+    q: 'What exactly does ChapterBind change in the file?',
+    a: 'The package file (OPF) gets the new cover entry and cover tags, the new image is added, a cover page is created only if the book had none, and dcterms:modified is updated. Every chapter, stylesheet, font and the navigation file is copied unchanged — you can compare them byte-for-byte.',
+  },
+  {
+    q: 'Will my custom fonts and formatting survive?',
+    a: 'Yes. There is no re-rendering step, so embedded fonts (including obfuscated ones), CSS, footnotes, and chapter structure stay exactly as they were.',
+  },
+  {
+    q: 'Is it as safe as working offline?',
+    a: 'It is equivalent: after the page loads, the processing happens on your device. You can disconnect from the internet and the tool still works.',
+  },
+  {
+    q: 'When should I still use Calibre?',
+    a: 'For bulk jobs across hundreds of books, library management, or full metadata editing. For “change this one book’s cover now”, a browser tool is faster.',
+  },
+];
+
+const howTo = {
+  name: 'Change an EPUB cover without Calibre',
+  steps: [
+    { name: 'Open the EPUB in the browser', text: 'Drop the book into the cover changer on this page.' },
+    { name: 'Pick the new image', text: 'Choose a JPEG or PNG and a size preset, or keep the original ratio.' },
+    { name: 'Save', text: 'Save the modified EPUB; only the OPF, the cover image and cover page are written.' },
+  ],
+};
+---
+
+<ScenarioLayout
+  title="Change EPUB Cover Without Calibre – Fast Browser Tool"
+  description="Change an EPUB cover without installing Calibre or re-converting the book. Only the cover and OPF change; chapters, fonts and CSS stay byte-for-byte identical."
+  path={USE_CASES.coverNoCalibre.href}
+  h1="Change an EPUB Cover Without Calibre"
+  lead="Calibre is powerful, but installing it, importing into a library and running a conversion just to swap one image is overkill. This tool changes only the cover and leaves every other byte of the book alone."
+  breadcrumbName="Without Calibre"
+  parentTool={CORE_TOOLS.coverChanger}
+  appName="ChapterBind Calibre-Free EPUB Cover Changer"
+  featureList={[
+    'Lossless cover swap: chapters, CSS and fonts untouched',
+    'No install, no library import, no conversion step',
+    'Original Ratio, Kindle and Kobo size presets',
+    'Local processing in the browser',
+  ]}
+  pills={['No install', 'Lossless: text & fonts untouched', 'Preset: Kindle KDP']}
+  faqItems={faqItems}
+  related={[
+    USE_CASES.coverKindle,
+    USE_CASES.coverIphone,
+    USE_CASES.coverAo3,
+    GUIDES.kindleCoverNotShowing,
+    GUIDES.localVsCloud,
+    CORE_TOOLS.coverChanger,
+  ]}
+  howTo={howTo}
+>
+  <EpubCoverChangerApp slot="tool" client:load defaultPreset="kindle" />
+
+  <h2>Calibre vs a Browser Cover Swap</h2>
+  <table>
+    <thead>
+      <tr><th></th><th>Calibre</th><th>ChapterBind (this page)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Setup</td><td>Download and install a desktop app, create a library</td><td>Open a web page</td></tr>
+      <tr><td>Steps for one cover</td><td>Add book → Edit metadata → set cover → Embed metadata / Polish (or Convert)</td><td>Drop EPUB → pick image → Save</td></tr>
+      <tr><td>What gets rewritten</td><td>OPF metadata from the library; full conversion re-renders all chapters and CSS</td><td>OPF cover entries, the image, and a cover page only if missing</td></tr>
+      <tr><td>Fonts & styling</td><td>Unchanged with embed/polish; may change with EPUB→EPUB conversion</td><td>Always unchanged</td></tr>
+      <tr><td>Phones & tablets</td><td>Not available</td><td>Works in mobile Safari and Chrome</td></tr>
+      <tr><td>Bulk processing</td><td>Yes</td><td>One book at a time</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Why “Lossless” Matters</h2>
+  <p>
+    A common shortcut is to run Calibre’s EPUB → EPUB conversion after changing the cover. That rebuilds every chapter: CSS gets flattened into Calibre’s own stylesheet, fonts can be subset or dropped, and file names change. For a carefully typeset book — or one you will upload to a store — that is a lot of change for one picture.
+  </p>
+  <p>
+    ChapterBind’s cover changer never touches chapter files. The built-in structural check confirms the non-cover files are byte-identical to the original before you download.
+  </p>
+
+  <h2>What Gets Written, Exactly</h2>
+  <ol>
+    <li>The new image, saved as JPEG or PNG with a matching <code>media-type</code>.</li>
+    <li>One manifest item with <code>properties="cover-image"</code> plus <code>&lt;meta name="cover"&gt;</code> for Kindle; old cover flags removed.</li>
+    <li>A <code>cover.xhtml</code> page and landmark only if the book did not already have one (otherwise the existing page is pointed at the new image).</li>
+    <li>An updated <code>dcterms:modified</code> date so reading apps notice the change.</li>
+    <li>The old cover image is deleted only if no chapter uses it.</li>
+  </ol>
+
+  <h2>Limits Compared with Calibre</h2>
+  <ul>
+    <li>EPUB only — for AZW3, convert with <a href="/azw3-to-epub/">AZW3 to EPUB</a> first.</li>
+    <li>50 MB per book and one book at a time.</li>
+    <li>No editing of title, author or series metadata (Calibre remains the better tool for that).</li>
+  </ul>
+</ScenarioLayout>

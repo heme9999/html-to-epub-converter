@@ -85,6 +85,8 @@ describe('EPUB Cover Converter Engine — 11 Mandatory Scenarios', () => {
 
     const outOpf = strFromU8(outZip['EPUB/package.opf']!);
     expect(outOpf).toContain('properties="cover-image"');
+    // Dual declaration: EPUB 3 packages also carry the EPUB 2 <meta name="cover"> for Kindle
+    expect(outOpf).toMatch(/<meta name="cover" content="chapterbind-cover-image[^"]*"\/>/);
     expect(outOpf).toContain('2026-11-26T21:00:00Z');
     expect(outOpf).toContain('urn:uuid:11111111-2222-4333-8444-555555555501');
   });
@@ -423,5 +425,18 @@ describe('EPUB Cover Converter Engine — 11 Mandatory Scenarios', () => {
     const finalZip = unzipSync(res2.epubBytes!);
     expect(finalZip['EPUB/chapters/ch1.xhtml']).toEqual(origZip['EPUB/chapters/ch1.xhtml']);
     expect(finalZip['EPUB/nav.xhtml']).toEqual(origZip['EPUB/nav.xhtml']);
+  });
+  it('12. refuses cover bytes whose real format does not match the declared media-type', () => {
+    const sample = createSampleEpub3WithCover();
+    const book = parseEpubArchive(sample.fileName, sample.bytes);
+    const res = applyEpubCoverUpdate({
+      book,
+      newCoverBytes: createSampleCoverArtworkPng(400, 640, 'emerald'),
+      newCoverMediaType: 'image/jpeg',
+      newCoverWidth: 400,
+      newCoverHeight: 640,
+    });
+    expect(res.ok).toBe(false);
+    expect(res.issues.some((i) => i.code === 'COVER_FORMAT_MISMATCH')).toBe(true);
   });
 });

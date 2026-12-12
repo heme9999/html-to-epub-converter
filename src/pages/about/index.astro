@@ -2,12 +2,12 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { SITE } from '@/config/site';
 
-const title = 'About ChapterBind – Browser-Based EPUB Converter & Maker Studio | ChapterBind';
+const title = 'About ChapterBind – Browser-Local EPUB Maker & Ebook Tools';
 const description =
-  'About ChapterBind, a browser-based EPUB studio for HTML to EPUB 3 conversion, EPUB to MOBI packaging, EPUB cover editing, and DRM-free AZW3 conversion.';
+  'Who builds ChapterBind, what its browser-local EPUB tools do and do not do, the standards they follow, and how to report a conversion bug.';
 ---
 
-<BaseLayout title={title} description={description} canonicalPath="/about/">
+<BaseLayout title={title} description={description} canonicalPath="/about/" breadcrumbs={[{ name: 'About', path: '/about/' }]}>
   <article class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
     <div class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
       <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f]">About ChapterBind</h1>
@@ -22,8 +22,8 @@ const description =
           <ul class="mt-2 list-disc space-y-1.5 pl-5">
             <li><a href="/html-to-epub/" class="font-semibold text-[#0a84ff] hover:underline">HTML to EPUB Converter</a>: packages HTML chapters, pasted articles, and local images into valid EPUB 3.0 / 3.3 books.</li>
             <li><a href="/epub-to-mobi/" class="font-semibold text-[#0a84ff] hover:underline">EPUB to MOBI Converter</a>: unpacks EPUB 2/3 locally and builds PalmDOC LZ77 compressed MOBI 6 containers.</li>
-            <li><a href="/epub-cover-converter/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Converter</a>: inspects, extracts lossless artwork, crops/fits, replaces, or adds covers on existing EPUB files.</li>
-            <li><a href="/azw3-converter/" class="font-semibold text-[#0a84ff] hover:underline">AZW3 Converter</a>: converts DRM-free Kindle AZW3/KF8 and MOBI files into EPUB 3, MOBI, or clean standalone HTML.</li>
+            <li><a href="/epub-cover-changer/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Changer</a>: adds or replaces covers on existing EPUB files with Kindle, Kobo and original-ratio presets, writing both EPUB 3 and EPUB 2 cover declarations.</li>
+            <li><a href="/azw3-to-epub/" class="font-semibold text-[#0a84ff] hover:underline">AZW3 to EPUB Converter</a>: converts DRM-free Kindle AZW3/KF8 and MOBI files into EPUB 3, MOBI, or clean standalone HTML.</li>
             <li>Does not crawl live URLs, strip or bypass DRM, or convert fixed-layout PDF/Word documents.</li>
           </ul>
         </section>

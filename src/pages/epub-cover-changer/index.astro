@@ -1,0 +1,185 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EpubCoverChangerApp from '@/components/EpubCoverChangerApp';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedLinks from '@/components/seo/RelatedLinks.astro';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import { faqPageSchema, webApplicationSchema, type FaqItem } from '@/lib/seo/schema';
+
+const pageTitle = 'EPUB Cover Changer – Add or Replace Covers Online Free';
+const pageDescription =
+  'Add or replace any EPUB cover in your browser. Kindle KDP 1600×2560 preset, Send to Kindle-safe cover tags; works for AO3, Kobo, Apple Books and iPhone Safari.';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Can I add a cover to an EPUB that has none?',
+    a: 'Yes. For a coverless book (AO3 downloads, Pandoc or script exports) ChapterBind adds the image to the manifest, declares it as the cover, creates a cover.xhtml page at the front of the spine and adds the cover landmark — so readers show a thumbnail and an opening cover page.',
+  },
+  {
+    q: 'Will the new cover show up on Kindle after Send to Kindle?',
+    a: 'That is what the tool is built for. It writes both the EPUB 3 properties="cover-image" flag and the EPUB 2 <meta name="cover"> that Amazon’s converter reads, and the image bytes always match the declared JPEG or PNG media-type. If an old thumbnail persists, delete the book from the device and library first, then send the new file.',
+  },
+  {
+    q: 'Which size should I pick?',
+    a: 'Kindle KDP (1600×2560) for anything heading to a Kindle; Kobo / Standard Ebook (1400×2100) for Kobo, Apple Books and most EPUB apps; Original Ratio if you want no cropping at all. Fill mode crops to the frame, Fit mode pads with a background colour instead.',
+  },
+  {
+    q: 'Does changing the cover alter my chapters or fonts?',
+    a: 'No. Only the OPF package file, the cover image and (if needed) cover.xhtml are written. Chapter XHTML, CSS, fonts and the navigation document are copied byte-for-byte, and the old cover image is kept if a chapter still uses it.',
+  },
+  {
+    q: 'Does it work on iPhone and iPad?',
+    a: 'Yes. Open this page in Safari, pick the EPUB from the Files app, choose a photo or image, then save the result back to Files or share it to Books or the Kindle app. Nothing is uploaded.',
+  },
+  {
+    q: 'Can it change covers on DRM-protected EPUBs?',
+    a: 'No. If encryption.xml protects the OPF, chapters or images the book is declined. Obfuscated embedded fonts (which are not DRM) are allowed and preserved.',
+  },
+];
+
+const structuredData = [
+  webApplicationSchema({
+    name: 'ChapterBind EPUB Cover Changer',
+    path: CORE_TOOLS.coverChanger.href,
+    description: pageDescription,
+    featureList: [
+      'Add a cover to coverless EPUB 2 and EPUB 3 books',
+      'Replace existing EPUB covers without touching chapters or fonts',
+      'Writes EPUB 3 cover-image property and EPUB 2 meta name="cover" for Kindle',
+      'Size presets: Original Ratio, Kindle KDP 1600×2560, Kobo 1400×2100',
+      'Runs locally in desktop and mobile browsers, including iPhone Safari',
+    ],
+  }),
+  faqPageSchema(faqItems),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={CORE_TOOLS.coverChanger.href}
+  structuredData={structuredData}
+  breadcrumbs={[{ name: 'EPUB Cover Changer', path: CORE_TOOLS.coverChanger.href }]}
+>
+  <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
+    <div class="mb-1 text-xs font-semibold text-[#6e6e73]">
+      <a href="/" class="hover:text-[#0a84ff] hover:underline">Home</a>
+      <span aria-hidden="true" class="mx-1.5">/</span>
+      <span class="text-[#1d1d1f]">EPUB Cover Changer</span>
+    </div>
+    <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
+      EPUB Cover Changer: Add or Replace Ebook Covers
+    </h1>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[#515154] sm:text-base">
+      Drop an <code>.epub</code>, pick an image, and download the same book with a new cover — chapters, fonts and layout untouched. Processed locally, so it works even for unpublished drafts.
+    </p>
+    <ul class="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[#1d1d1f]">
+      <li><a href={USE_CASES.coverKindle.href} class="inline-block rounded-full border border-black/10 bg-white px-3 py-1 hover:border-[#0a84ff]">Kindle &amp; Send to Kindle</a></li>
+      <li><a href={USE_CASES.coverAo3.href} class="inline-block rounded-full border border-black/10 bg-white px-3 py-1 hover:border-[#0a84ff]">AO3 fanfic (no cover)</a></li>
+      <li><span class="inline-block rounded-full border border-black/10 bg-white px-3 py-1">Kobo</span></li>
+      <li><span class="inline-block rounded-full border border-black/10 bg-white px-3 py-1">Apple Books</span></li>
+      <li><a href={USE_CASES.coverIphone.href} class="inline-block rounded-full border border-black/10 bg-white px-3 py-1 hover:border-[#0a84ff]">iPhone Safari, local</a></li>
+    </ul>
+  </section>
+
+  <section aria-label="EPUB Cover Changer workspace" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+    <EpubCoverChangerApp client:load defaultPreset="kindle" />
+  </section>
+
+  <div class="mx-auto max-w-7xl space-y-10 px-4 pt-4 pb-12 sm:px-6">
+    <section aria-labelledby="cover-steps-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="cover-steps-heading" class="text-2xl font-bold text-[#1d1d1f]">How to Change an EPUB Cover in 3 Steps</h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 1</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Open the EPUB</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">Drop or choose any DRM-free EPUB 2 / EPUB 3 file. The current cover (if any) is detected and can be downloaded without recompression.</p>
+        </div>
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 2</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Pick Image &amp; Size Preset</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">Choose a JPEG or PNG, then <strong>Original Ratio</strong>, <strong>Kindle KDP (1600×2560)</strong> or <strong>Kobo / Standard (1400×2100)</strong>. Drag in the preview to set the crop.</p>
+        </div>
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 3</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Save &amp; Send</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">Click <strong>Save Modified EPUB</strong>. A structural check runs in the browser, then download and send to Kindle, Kobo or Books.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="dual-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="dual-heading" class="text-2xl font-bold text-[#1d1d1f]">Why Covers Made Here Show Up on Kindle</h2>
+      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[#515154]">
+        Many EPUBs declare their cover only one way. Apple Books and Kobo read the EPUB 3 flag; Amazon’s Send to Kindle pipeline still looks for the EPUB 2 meta tag. ChapterBind always writes both:
+      </p>
+      <pre class="mt-4 overflow-x-auto rounded-xl bg-[#14171f] p-4 font-mono text-xs leading-relaxed text-slate-100"><code>{`<metadata>
+  <meta name="cover" content="chapterbind-cover-image"/>      <!-- EPUB 2 / Kindle -->
+</metadata>
+<manifest>
+  <item id="chapterbind-cover-image" href="images/cover.jpg"
+        media-type="image/jpeg" properties="cover-image"/>   <!-- EPUB 3 -->
+</manifest>`}</code></pre>
+      <p class="mt-3 text-sm leading-relaxed text-[#515154]">
+        The file extension, the <code>media-type</code> and the actual image bytes are checked to match — a PNG labelled <code>image/jpeg</code> is a classic reason for a blank Kindle thumbnail. More in <a href={GUIDES.kindleCoverNotShowing.href} class="font-semibold text-[#0a84ff] hover:underline">why EPUB covers don’t show on Kindle</a>.
+      </p>
+    </section>
+
+    <section aria-labelledby="cover-scope-heading" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-black/10 bg-white p-6">
+        <h2 id="cover-scope-heading" class="text-xl font-bold text-[#1d1d1f]">Size Presets &amp; Limits</h2>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-black/10 text-[#6e6e73]">
+                <th class="py-2 pr-3 font-semibold">Preset / Limit</th>
+                <th class="py-2 font-semibold">Value</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/8 text-[#1d1d1f]">
+              <tr><td class="py-2 pr-3 font-medium">Kindle KDP</td><td class="py-2">1600 × 2560 px (1 : 1.6)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Kobo / Standard Ebook</td><td class="py-2">1400 × 2100 px (2 : 3)</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Original Ratio</td><td class="py-2">Your image’s own proportions, up to 4000 px</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">EPUB file</td><td class="py-2">50 MB · 150 MB unpacked · 2,000 entries</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">Cover image</td><td class="py-2">JPEG or PNG · 15 MB · 25 MP</td></tr>
+              <tr><td class="py-2 pr-3 font-medium">DRM</td><td class="py-2">Declined (obfuscated fonts are fine)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-xs text-[#6e6e73]">Full reasoning in the <a href={GUIDES.coverSize.href} class="font-semibold text-[#0a84ff] hover:underline">EPUB cover size guide</a>.</p>
+      </div>
+
+      <div class="rounded-2xl border border-black/10 bg-white p-6">
+        <h2 class="text-xl font-bold text-[#1d1d1f]">Sample EPUBs for Testing</h2>
+        <p class="mt-2 text-xs leading-relaxed text-[#515154]">Original test books (also one click away in the workspace):</p>
+        <ul class="mt-4 space-y-2.5 text-xs">
+          <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-[#f5f5f7]/60 px-3.5 py-2.5">
+            <div><div class="font-semibold text-[#1d1d1f]">EPUB 3 sample (with cover)</div><div class="text-[11px] text-[#6e6e73]">Replacing an existing properties="cover-image"</div></div>
+            <a href="/samples/chapterbind-sample-epub3.epub" download="chapterbind-sample-epub3.epub" class="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0a84ff] hover:border-[#0a84ff]">Download .epub</a>
+          </li>
+          <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-[#f5f5f7]/60 px-3.5 py-2.5">
+            <div><div class="font-semibold text-[#1d1d1f]">EPUB 2 sample (OPF + NCX)</div><div class="text-[11px] text-[#6e6e73]">&lt;meta name="cover"&gt;, &lt;guide&gt; and nested OPS paths</div></div>
+            <a href="/samples/chapterbind-sample-epub2.epub" download="chapterbind-sample-epub2.epub" class="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0a84ff] hover:border-[#0a84ff]">Download .epub</a>
+          </li>
+          <li class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-black/8 bg-[#f5f5f7]/60 px-3.5 py-2.5">
+            <div><div class="font-semibold text-[#1d1d1f]">Coverless EPUB 3 sample</div><div class="text-[11px] text-[#6e6e73]">Adding a cover, cover.xhtml and landmark</div></div>
+            <a href="/samples/chapterbind-sample-nocover.epub" download="chapterbind-sample-nocover.epub" class="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0a84ff] hover:border-[#0a84ff]">Download .epub</a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <FaqSection heading="EPUB Cover Changer FAQ" items={faqItems} />
+
+    <RelatedLinks
+      links={[
+        USE_CASES.coverKindle,
+        USE_CASES.coverAo3,
+        USE_CASES.coverIphone,
+        USE_CASES.coverNoCalibre,
+        GUIDES.kindleCoverNotShowing,
+        GUIDES.coverSize,
+      ]}
+    />
+  </div>
+</BaseLayout>

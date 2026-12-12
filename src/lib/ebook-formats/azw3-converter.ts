@@ -775,7 +775,7 @@ export function createSampleKindleBook(): { fileName: string; bytes: Uint8Array 
         bodyHtml:
           '<h1>Chapter 2: Clean Typography and Preservation</h1>' +
           '<p>During browser-local conversion, headings, lists, quotes, and cover artwork are extracted without uploading your book to any remote server.</p>' +
-          '<ul><li>Chapters keep their original reading order.</li><li>Book title, author, and language tags carry into EPUB package metadata.</li><li>Exported EPUB 3 files can go straight into the EPUB Cover Converter for framing tweaks.</li></ul>',
+          '<ul><li>Chapters keep their original reading order.</li><li>Book title, author, and language tags carry into EPUB package metadata.</li><li>Exported EPUB 3 files can go straight into the EPUB Cover Changer for framing tweaks.</li></ul>',
       },
     ],
     images: [

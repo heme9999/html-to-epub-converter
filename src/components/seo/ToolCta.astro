@@ -1,0 +1,18 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  text: string;
+}
+const { href, label, text } = Astro.props;
+---
+
+<aside class="my-6 flex flex-col gap-3 rounded-2xl border border-[#0a84ff]/25 bg-[#0a84ff]/[0.06] p-5 sm:flex-row sm:items-center sm:justify-between">
+  <p class="text-sm leading-relaxed text-[#1d1d1f]">{text}</p>
+  <a
+    href={href}
+    class="btn-tactile inline-flex shrink-0 items-center justify-center rounded-xl bg-[#0a84ff] px-4 py-2 text-sm font-semibold text-white no-underline hover:bg-[#0070e0]"
+  >
+    {label} →
+  </a>
+</aside>

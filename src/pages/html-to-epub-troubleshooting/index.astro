@@ -1,17 +1,31 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedLinks from '@/components/seo/RelatedLinks.astro';
+import { CORE_TOOLS, GUIDES, GUIDE_HUBS } from '@/config/site';
+import { articleSchema } from '@/lib/seo/schema';
 
-const title = 'HTML to EPUB Troubleshooting: Missing Images & TOC Fixes | ChapterBind';
+const title = 'HTML to EPUB Troubleshooting: Missing Images, TOC & Covers';
 const description =
-  'Diagnose and fix missing local images, broken internal links, duplicate IDs, layout differences, and reader compatibility issues when converting HTML to EPUB.';
+  'Troubleshooting hub for HTML to EPUB problems: missing images, empty or broken TOC, duplicate IDs, layout changes, and covers that do not show on Kindle.';
+const path = GUIDE_HUBS.troubleshooting.href;
+const structuredData = [
+  articleSchema({ href: path, title, description, datePublished: '2026-11-18', dateModified: '2026-12-12' }),
+];
 ---
 
-<BaseLayout title={title} description={description} canonicalPath="/html-to-epub-troubleshooting/">
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  ogType="article"
+  structuredData={structuredData}
+  breadcrumbs={[{ name: 'Guides', path: GUIDE_HUBS.index.href }, { name: 'HTML to EPUB Troubleshooting', path }]}
+>
   <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
     <header class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-      <div class="text-xs font-bold tracking-wider text-[#0a84ff] uppercase">Troubleshooting</div>
+      <div class="text-xs font-bold tracking-wider text-[#0a84ff] uppercase">Troubleshooting Hub · Updated <time datetime="2026-12-12">2026-12-12</time></div>
       <h1 class="display-heading mt-2 text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
-        HTML to EPUB Troubleshooting: Missing Images, TOC &amp; Reflow Fixes
+        HTML to EPUB Troubleshooting: Missing Images, TOC &amp; Cover Fixes
       </h1>
       <p class="mt-3 text-base leading-relaxed text-[#515154]">
         Most conversion surprises come from relative file paths, remote image restrictions, or web-specific CSS that does not belong inside a reflowable ebook.
@@ -43,6 +57,7 @@ const description =
             <strong>Remote <code>https://</code> image URLs:</strong> ChapterBind never fetches external URLs during conversion. Save those images locally and update the relative path if you need them offline.
           </li>
         </ul>
+        <p class="mt-3 text-sm"><a href={GUIDES.missingImages.href} class="font-semibold text-[#0a84ff] hover:underline">Full guide: fix missing images when converting HTML to EPUB →</a></p>
       </section>
 
       <section class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
@@ -66,6 +81,7 @@ const description =
           <li>If a chapter lacks semantic heading tags (for instance, bold <code>&lt;p&gt;&lt;strong&gt;Title&lt;/strong&gt;&lt;/p&gt;</code> instead of <code>&lt;h2&gt;</code>), only the top-level chapter title appears in the TOC.</li>
           <li>Rename chapters inline on the left panel before clicking <strong>Convert to EPUB</strong> to customize the TOC labels without editing your source HTML.</li>
         </ul>
+        <p class="mt-3 text-sm"><a href={GUIDES.brokenToc.href} class="font-semibold text-[#0a84ff] hover:underline">Full guide: fix a broken EPUB table of contents &amp; duplicate IDs →</a></p>
       </section>
 
       <section class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
@@ -83,9 +99,22 @@ const description =
       <section class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
         <h2 class="text-xl font-bold text-[#1d1d1f]">5. Reader Compatibility Notes</h2>
         <p class="mt-2 text-sm leading-relaxed text-[#515154]">
-          Generated books conform to EPUB 3.0 / 3.3 and are verified with W3C EPUBCheck 5.1.0. Note that some older hardware e-readers with legacy EPUB 2 firmware may ignore advanced HTML5 landmarks while still displaying chapters, images, and the primary Table of Contents; testing a sample chapter on your target device is always recommended. If you need to swap or reframe the cover on an existing EPUB 2 or EPUB 3 file without rebuilding the book text, open the <a href="/epub-cover-converter/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Converter</a>.
+          Generated books conform to EPUB 3.0 / 3.3 and are verified with W3C EPUBCheck 5.1.0. Note that some older hardware e-readers with legacy EPUB 2 firmware may ignore advanced HTML5 landmarks while still displaying chapters, images, and the primary Table of Contents; testing a sample chapter on your target device is always recommended. If you need to swap or reframe the cover on an existing EPUB 2 or EPUB 3 file without rebuilding the book text, open the <a href="/epub-cover-changer/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Changer</a>. Cover missing on Kindle specifically? See <a href={GUIDES.kindleCoverNotShowing.href} class="font-semibold text-[#0a84ff] hover:underline">why EPUB covers don’t show on Kindle</a>.
         </p>
       </section>
+    </div>
+    <div class="mt-8">
+      <RelatedLinks
+        heading="All Troubleshooting Guides"
+        links={[
+          GUIDES.missingImages,
+          GUIDES.brokenToc,
+          GUIDES.kindleCoverNotShowing,
+          GUIDES.coverSize,
+          GUIDES.epubVsMobi,
+          CORE_TOOLS.htmlToEpub,
+        ]}
+      />
     </div>
   </article>
 </BaseLayout>

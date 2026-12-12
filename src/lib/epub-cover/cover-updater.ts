@@ -2,6 +2,7 @@ import { getBaseName, getDirName } from '../epub-engine/file-map';
 import { escapeXmlAttr, escapeXmlText } from '../epub-engine/xhtml-serializer';
 import { buildEpubZip, type ZipEntryInput } from '../epub-engine/zip-writer';
 import { formatEpubModifiedIso } from '../epub-engine/epub-builder';
+import { detectImageFormat } from '../epub-engine/image-utils';
 import { parseXmlStrict, resolveEpubZipPath } from './epub-reader';
 import { runInBrowserStructuralCheck } from './structure-checker';
 import type { CoverIssue, CoverUpdateResult, ParsedEpubBook } from './types';
@@ -302,6 +303,27 @@ export function applyEpubCoverUpdate(params: {
     };
   }
 
+  // The declared media-type and file extension must match the real image bytes,
+  // otherwise Kindle / Send to Kindle silently drops the cover thumbnail.
+  const actualFormat = detectImageFormat('', newCoverBytes);
+  const expectedFormat = newCoverMediaType === 'image/jpeg' ? 'jpeg' : 'png';
+  if (actualFormat !== expectedFormat) {
+    return {
+      ok: false,
+      modifications: [],
+      structuralChecks: [],
+      issues: [
+        {
+          id: 'upd-cover-format-mismatch',
+          severity: 'error',
+          origin: 'cover-edit',
+          code: 'COVER_FORMAT_MISMATCH',
+          message: `New cover bytes are ${actualFormat.toUpperCase()} but were declared as ${newCoverMediaType}.`,
+        },
+      ],
+    };
+  }
+
   const opfRaw = book.entries.get(book.opfZipPath);
   if (!opfRaw) {
     return {
@@ -445,13 +467,15 @@ export function applyEpubCoverUpdate(params: {
       metaEl.remove();
     }
   }
-  if (book.majorVersion === 2) {
-    const metaCover = opfDoc.createElementNS(opfNs, 'meta');
-    metaCover.setAttribute('name', 'cover');
-    metaCover.setAttribute('content', newCoverManifestId);
-    metadataEl.appendChild(metaCover);
-    modifications.push(`Updated EPUB 2 <meta name="cover" content="${newCoverManifestId}"/>.`);
-  } else {
+  // Always write the EPUB 2 style <meta name="cover"> — Kindle (Send to Kindle,
+  // KindleGen-derived pipelines) and many older readers only look at this one,
+  // even inside EPUB 3 packages that also carry properties="cover-image".
+  const metaCover = opfDoc.createElementNS(opfNs, 'meta');
+  metaCover.setAttribute('name', 'cover');
+  metaCover.setAttribute('content', newCoverManifestId);
+  metadataEl.appendChild(metaCover);
+  modifications.push(`Updated EPUB 2 <meta name="cover" content="${newCoverManifestId}"/>.`);
+  if (book.majorVersion !== 2) {
     const modifiedIso = formatEpubModifiedIso(now);
     const modifiedMeta = getLocalElements(metadataEl, 'meta').find(
       (m) => m.getAttribute('property')?.trim() === 'dcterms:modified'

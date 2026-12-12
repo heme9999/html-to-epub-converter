@@ -1,0 +1,118 @@
+---
+import ScenarioLayout from '@/layouts/ScenarioLayout.astro';
+import EpubCoverChangerApp from '@/components/EpubCoverChangerApp';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import type { FaqItem } from '@/lib/seo/schema';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Why did my cover disappear after Send to Kindle?',
+    a: 'Amazon’s converter looks for the cover through the EPUB 2 <meta name="cover"> entry. Many EPUB 3 files only set properties="cover-image", or point the meta tag at an XHTML page instead of an image, so Kindle falls back to a generic grey cover. Re-saving the book here writes both declarations pointing at a real JPEG or PNG.',
+  },
+  {
+    q: 'I fixed the cover but the Kindle still shows the old one. Why?',
+    a: 'Kindle keeps thumbnails per document. Delete the book from the device, remove it from Content & Devices on Amazon (Your Account → Manage Your Content and Devices → Docs), wait for the device to sync, then send the new file. Re-sending without deleting often just re-downloads the cached copy.',
+  },
+  {
+    q: 'Should I use JPEG or PNG for a Kindle cover?',
+    a: 'JPEG. It keeps photographic and painted covers small, which matters for the Send to Kindle size limit and for slower e-ink devices. PNG is fine for flat graphics or text-only covers.',
+  },
+  {
+    q: 'Why is 1600×2560 the default here?',
+    a: 'It is Amazon’s recommended size for Kindle ebook covers and has a 1 : 1.6 ratio, which is close to the shape of most Kindle screens and the library grid, so nothing gets letterboxed or squashed.',
+  },
+  {
+    q: 'Do I need to convert to MOBI or AZW3 to keep the cover?',
+    a: 'No. Send the EPUB. Send to Kindle no longer accepts MOBI, and Amazon builds its own Kindle format from the EPUB — including the cover, as long as it is declared correctly.',
+  },
+];
+
+const howTo = {
+  name: 'Change an EPUB cover for Kindle',
+  steps: [
+    { name: 'Open the EPUB', text: 'Drop the EPUB into the cover changer on this page; the existing cover declaration is detected.' },
+    { name: 'Pick a cover at Kindle size', text: 'Choose a JPEG or PNG; the Kindle KDP 1600×2560 preset is already selected.' },
+    { name: 'Save the EPUB', text: 'Click Save Modified EPUB to write both the EPUB 3 cover-image property and the EPUB 2 meta cover tag.' },
+    { name: 'Clear the old copy', text: 'Delete the old book from your Kindle and from Manage Your Content and Devices, and let the device sync.' },
+    { name: 'Send to Kindle again', text: 'Upload the new EPUB through the Send to Kindle website, app or email.' },
+  ],
+};
+---
+
+<ScenarioLayout
+  title="Change EPUB Cover for Kindle & Fix Missing Thumbnails"
+  description="Change an EPUB cover so it actually shows on Kindle. Preset to 1600×2560, writes Kindle-readable cover tags, plus the cache-clearing steps for stubborn thumbnails."
+  path={USE_CASES.coverKindle.href}
+  h1="Change EPUB Cover for Kindle & Fix Missing Thumbnails"
+  lead="Grey placeholder instead of your cover after Send to Kindle? Re-save the book below with a Kindle-sized cover and both cover declarations Amazon’s converter looks for, then clear the cached copy."
+  breadcrumbName="For Kindle"
+  parentTool={CORE_TOOLS.coverChanger}
+  appName="ChapterBind EPUB Cover Changer for Kindle"
+  featureList={[
+    'Kindle KDP 1600×2560 cover preset selected by default',
+    'Writes EPUB 2 meta name="cover" and EPUB 3 cover-image together',
+    'Validates that image bytes match the declared media-type',
+    'Local processing in the browser, no upload',
+  ]}
+  pills={['Preset: Kindle KDP 1600×2560', 'Send to Kindle-safe OPF', 'No upload']}
+  faqItems={faqItems}
+  related={[
+    GUIDES.kindleCoverNotShowing,
+    GUIDES.sendToKindle,
+    GUIDES.coverSize,
+    USE_CASES.coverAo3,
+    USE_CASES.coverIphone,
+    CORE_TOOLS.coverChanger,
+  ]}
+  howTo={howTo}
+>
+  <EpubCoverChangerApp slot="tool" client:load defaultPreset="kindle" />
+
+  <h2>The 4 Reasons Kindle Loses an EPUB Cover</h2>
+  <ol>
+    <li>
+      <strong>Only the EPUB 3 flag is set.</strong> The book marks its image with <code>properties="cover-image"</code> but has no <code>&lt;meta name="cover" content="…"/&gt;</code>. Apple Books and Kobo are happy; Amazon’s ingestion often is not.
+    </li>
+    <li>
+      <strong>The meta tag points at the wrong thing.</strong> Some tools set <code>content</code> to the <em>id of cover.xhtml</em> or to a file name instead of the manifest id of the image. Kindle then finds a page, not a picture.
+    </li>
+    <li>
+      <strong>The image does not match its label.</strong> A PNG saved as <code>cover.jpg</code>, a WebP renamed to JPEG, or an SVG-only cover page. The thumbnail generator gives up silently.
+    </li>
+    <li>
+      <strong>An old thumbnail is cached.</strong> Even after a fix, the device and your Amazon library may keep the first version of the document and its thumbnail until both are deleted.
+    </li>
+  </ol>
+  <p>
+    The tool above fixes the first three in one save. The fourth needs a quick clean-up on your side, described below.
+  </p>
+
+  <h2>What “Dual OPF Declaration” Means</h2>
+  <p>
+    Every EPUB has a package file (<code>.opf</code>) listing its files. ChapterBind adds your new image to that list with the EPUB 3 property <em>and</em> adds an EPUB 2 meta tag that names the same item:
+  </p>
+  <pre><code>&lt;meta name="cover" content="chapterbind-cover-image"/&gt;
+&lt;item id="chapterbind-cover-image" href="images/cover.jpg"
+      media-type="image/jpeg" properties="cover-image"/&gt;</code></pre>
+  <p>
+    Any old cover flags are removed so there is exactly one cover. The extension, the <code>media-type</code> and the real bytes are checked to agree before the file is written. Chapters, CSS and fonts are copied unchanged.
+  </p>
+
+  <h2>Delete the Cached Copy, Then Re-Send</h2>
+  <ol>
+    <li>On the Kindle, long-press the book and choose <strong>Remove download</strong> (or <strong>Delete</strong> for sideloaded files).</li>
+    <li>On Amazon, open <strong>Manage Your Content and Devices → Content → Docs</strong>, select the old document and delete it.</li>
+    <li>On the Kindle, open <strong>Settings → Sync Your Kindle</strong> so it forgets the old entry.</li>
+    <li>Send the new EPUB through the Send to Kindle website, the Kindle app share sheet or your <code>@kindle.com</code> address. Give it a slightly different title if your library still shows the old one.</li>
+  </ol>
+  <p class="callout">
+    Sideloading over USB instead? Some Kindle firmware rebuilds thumbnails only for books it recognises as purchased, so USB-copied personal documents may still show a generic cover. Send to Kindle avoids that problem.
+  </p>
+
+  <h2>Kindle-Specific Limits to Know</h2>
+  <ul>
+    <li>Send to Kindle accepts EPUB, not MOBI. Email attachments are limited to 50 MB; the website and apps allow larger files.</li>
+    <li>Kindle shows covers in greyscale on e-ink models — check that title text still reads well without colour.</li>
+    <li>DRM-protected EPUBs cannot be changed here or sent to Kindle as personal documents.</li>
+  </ul>
+</ScenarioLayout>

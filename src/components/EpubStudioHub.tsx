@@ -51,7 +51,7 @@ export default function EpubStudioHub() {
     try {
       if (target === 'epub-cover') {
         await saveCoverHandoffEpub(file.fileName, file.bytes);
-        window.location.assign('/epub-cover-converter/?from=converter');
+        window.location.assign('/epub-cover-changer/?from=converter');
         return;
       }
       if (target === 'epub-to-mobi') {
@@ -66,7 +66,7 @@ export default function EpubStudioHub() {
           file.bytes,
           'application/octet-stream'
         );
-        window.location.assign('/azw3-converter/?from=hub');
+        window.location.assign('/azw3-to-epub/?from=hub');
         return;
       }
       await saveToolHandoffFile('html-to-epub', file.fileName, file.bytes, 'text/html');
@@ -115,7 +115,7 @@ export default function EpubStudioHub() {
       return;
     }
 
-    // For .epub files, let the user choose between EPUB to MOBI or EPUB Cover Converter
+    // For .epub files, let the user choose between EPUB to MOBI or EPUB Cover Changer
     setPendingFile(detected);
   };
 

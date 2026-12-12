@@ -28,7 +28,8 @@ export type CoverIssueCode =
   | 'COVER_REUSED_IN_BODY'
   | 'CANDIDATE_ONLY_DETECTION'
   | 'PREEXISTING_MISSING_RESOURCE'
-  | 'PREEXISTING_DANGLING_SPINE';
+  | 'PREEXISTING_DANGLING_SPINE'
+  | 'COVER_FORMAT_MISMATCH';
 
 export interface CoverIssue {
   id: string;

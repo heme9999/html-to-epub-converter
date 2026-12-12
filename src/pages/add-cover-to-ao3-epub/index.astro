@@ -1,0 +1,110 @@
+---
+import ScenarioLayout from '@/layouts/ScenarioLayout.astro';
+import EpubCoverChangerApp from '@/components/EpubCoverChangerApp';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import type { FaqItem } from '@/lib/seo/schema';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Why don’t AO3 EPUB downloads have a cover?',
+    a: 'AO3 generates EPUBs automatically from the work’s text. The file opens with a title and preface page (tags, summary, notes) but includes no cover image, so readers show a generic or text-only thumbnail.',
+  },
+  {
+    q: 'Will adding a cover change the fic’s text, tags or notes?',
+    a: 'No. A cover image and a short cover page are added at the front; the preface, chapters, author’s notes and AO3 styling are copied over byte-for-byte.',
+  },
+  {
+    q: 'What image can I use as the cover?',
+    a: 'Any JPEG or PNG you have the right to use: fan art shared with permission, your own edit, or a simple title card. Choose Original Ratio if the art is landscape or square and you do not want it cropped, or Fit mode to pad it onto a portrait background.',
+  },
+  {
+    q: 'Can I do this for a whole series?',
+    a: 'One file at a time. The workspace resets quickly, so adding covers to each part of a series takes a few seconds per book.',
+  },
+  {
+    q: 'Is the fic uploaded anywhere?',
+    a: 'No. Everything happens in your browser tab. Nothing about the work, the art or your reading habits is sent to a server.',
+  },
+];
+
+const howTo = {
+  name: 'Add a cover to an AO3 EPUB',
+  steps: [
+    { name: 'Download the EPUB from AO3', text: 'On the work page, choose Download → EPUB.' },
+    { name: 'Open it here', text: 'Drop the EPUB into the cover tool. It is detected as a book with no cover.' },
+    { name: 'Add the cover image', text: 'Pick fan art or a title card, choose a size preset and adjust the crop.' },
+    { name: 'Save and send', text: 'Save the modified EPUB, then send it to Kindle or open it in Apple Books.' },
+  ],
+};
+---
+
+<ScenarioLayout
+  title="Add a Cover to AO3 Fanfiction EPUBs Online (No Calibre)"
+  description="AO3 EPUB downloads have no cover. Add fan art or a title card in your browser on phone or desktop, then send it to Kindle or Apple Books. No upload, no Calibre."
+  path={USE_CASES.coverAo3.href}
+  h1="Add a Cover to AO3 Fanfiction EPUBs"
+  lead="AO3 downloads open with a text preface and no cover image, so your library fills up with identical blank thumbnails. Add real cover art below — on your phone or computer — without installing Calibre."
+  breadcrumbName="AO3 EPUBs"
+  parentTool={CORE_TOOLS.coverChanger}
+  appName="ChapterBind AO3 EPUB Cover Adder"
+  featureList={[
+    'Adds cover image, cover page and cover declarations to coverless AO3 EPUBs',
+    'Original Ratio preset keeps square or landscape fan art uncropped',
+    'Leaves preface, tags, notes and chapters unchanged',
+    'Works in mobile Safari and Chrome with no upload',
+  ]}
+  pills={['Coverless EPUB → cover added', 'Phone or desktop', 'Preset: Original Ratio']}
+  faqItems={faqItems}
+  related={[
+    USE_CASES.coverIphone,
+    USE_CASES.coverKindle,
+    GUIDES.sendToKindle,
+    GUIDES.coverSize,
+    GUIDES.localVsCloud,
+    CORE_TOOLS.coverChanger,
+  ]}
+  howTo={howTo}
+>
+  <EpubCoverChangerApp slot="tool" client:load defaultPreset="original" />
+
+  <h2>What Happens to an AO3 EPUB When You Add a Cover</h2>
+  <p>
+    AO3’s EPUB has a package file with chapters, a stylesheet and a preface page — but no image marked as a cover. When you save here, ChapterBind:
+  </p>
+  <ul>
+    <li>adds your image to the package and marks it as the cover for both EPUB 3 apps (Apple Books, Kobo) and Kindle’s Send to Kindle converter;</li>
+    <li>creates a small <code>cover.xhtml</code> page and puts it first, before AO3’s title/preface page;</li>
+    <li>adds a cover landmark so “Go to cover” works in reading apps;</li>
+    <li>keeps every chapter, tag list, summary and author’s note exactly as AO3 generated it.</li>
+  </ul>
+
+  <h2>On a Phone: Download, Add Cover, Send</h2>
+  <h3>iPhone / iPad (Safari)</h3>
+  <ol>
+    <li>On the work page tap <strong>Download → EPUB</strong>. Safari saves it to <strong>Files → Downloads</strong> (if it opens in Books instead, that’s fine — download again and pick “Download” from the prompt).</li>
+    <li>Open this page in Safari, tap <strong>Choose EPUB</strong> and pick the file from Downloads.</li>
+    <li>Choose the cover from <strong>Photos</strong> or <strong>Files</strong>, then tap <strong>Save Modified EPUB</strong>.</li>
+    <li>Tap the download and use the share sheet: <strong>Books</strong> to read in Apple Books, or <strong>Kindle</strong> to send it to your Kindle library.</li>
+  </ol>
+  <h3>Android (Chrome)</h3>
+  <ol>
+    <li>Download the EPUB from AO3; Chrome stores it in <strong>Downloads</strong>.</li>
+    <li>Open this page, choose the EPUB and your cover image, save.</li>
+    <li>Open the new file from Downloads with your reading app, or share it to the Kindle app.</li>
+  </ol>
+
+  <h2>Choosing Fan Art That Works as a Cover</h2>
+  <ul>
+    <li><strong>Square or landscape art:</strong> pick <em>Original Ratio</em> (no crop) or switch to <em>Fit</em> and choose a background colour that matches the art.</li>
+    <li><strong>Portrait art:</strong> pick <em>Kindle KDP (1600×2560)</em> for Kindle or <em>Kobo / Standard (1400×2100)</em> for other readers, and drag to reposition the crop.</li>
+    <li><strong>No art?</strong> A plain title card made in any image editor — title, pairing, author — reads well even as a tiny greyscale thumbnail.</li>
+    <li>Ask before using someone else’s fan art, and credit them in your own notes if you share the file.</li>
+  </ul>
+
+  <h2>Troubleshooting AO3 Covers</h2>
+  <ul>
+    <li><strong>Kindle still shows a blank cover:</strong> delete the old copy from the device and from your Amazon content list before sending the new one — Kindle caches thumbnails per document.</li>
+    <li><strong>“File not supported” on iPhone:</strong> make sure you downloaded the <em>EPUB</em> link, not AZW3 or MOBI.</li>
+    <li><strong>The fic is huge:</strong> very long works with many embedded images can approach the 50 MB limit; most AO3 EPUBs are well under 2 MB.</li>
+  </ul>
+</ScenarioLayout>

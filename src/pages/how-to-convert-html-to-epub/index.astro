@@ -1,15 +1,39 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import RelatedLinks from '@/components/seo/RelatedLinks.astro';
+import { GUIDES, GUIDE_HUBS, USE_CASES } from '@/config/site';
+import { articleSchema, howToSchema } from '@/lib/seo/schema';
 
-const title = 'How to Convert HTML to EPUB with Images & Chapters | ChapterBind';
+const title = 'How to Convert HTML to EPUB with Images & Chapters';
 const description =
-  'Step-by-step guide to saving web articles as HTML, bundling companion image folders, ordering chapters, setting metadata, and exporting valid EPUB 3 ebooks.';
+  'Main guide: save web articles as HTML, keep companion image folders, order chapters, set metadata and cover, export EPUB 3 and open it on Kindle, Kobo or Apple Books.';
+const path = GUIDE_HUBS.htmlHowTo.href;
+const structuredData = [
+  articleSchema({ href: path, title, description, datePublished: '2026-11-18', dateModified: '2026-12-12' }),
+  howToSchema({
+    name: 'Convert HTML to EPUB with images and chapters',
+    path,
+    steps: [
+      { name: 'Save the HTML with its images', text: 'Save each web page as “Webpage, Complete” so the .html file and its _files folder are written together.' },
+      { name: 'Import and order chapters', text: 'Select the folder in the HTML to EPUB converter, then drag chapters into reading order and rename titles.' },
+      { name: 'Set metadata and cover', text: 'Enter title, author and language, and upload a cover or keep the generated typographic cover.' },
+      { name: 'Export and open on a reader', text: 'Click Convert to EPUB, then send the file to Kindle, open it in Apple Books, or copy it to Kobo.' },
+    ],
+  }),
+];
 ---
 
-<BaseLayout title={title} description={description} canonicalPath="/how-to-convert-html-to-epub/">
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={path}
+  ogType="article"
+  structuredData={structuredData}
+  breadcrumbs={[{ name: 'Guides', path: GUIDE_HUBS.index.href }, { name: 'How to Convert HTML to EPUB', path }]}
+>
   <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
     <header class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-      <div class="text-xs font-bold tracking-wider text-[#0a84ff] uppercase">Guide</div>
+      <div class="text-xs font-bold tracking-wider text-[#0a84ff] uppercase">Main Guide · Updated <time datetime="2026-12-12">2026-12-12</time></div>
       <h1 class="display-heading mt-2 text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
         How to Convert HTML to EPUB with Images and Chapters
       </h1>
@@ -78,7 +102,7 @@ const description =
         <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#515154]">
           <li><strong>Book Title (Required):</strong> Appears in your reader shelf and defines the exported <code>.epub</code> filename.</li>
           <li><strong>Author &amp; Language:</strong> Choose the primary language tag (such as <code>en</code>, <code>zh-CN</code>, or <code>es</code>) so hyphenation and font selection behave properly.</li>
-          <li><strong>Cover Image:</strong> Upload a custom JPEG or PNG cover image, or leave <em>Auto-generate typographic cover</em> checked to create a crisp cover displaying your book title and author. Already exported an EPUB? Use the <a href="/epub-cover-converter/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Converter</a> to crop, pad, or swap its cover later.</li>
+          <li><strong>Cover Image:</strong> Upload a custom JPEG or PNG cover image, or leave <em>Auto-generate typographic cover</em> checked to create a crisp cover displaying your book title and author. Already exported an EPUB? Use the <a href="/epub-cover-changer/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Changer</a> to crop, pad, or swap its cover later.</li>
         </ul>
       </section>
 
@@ -89,13 +113,26 @@ const description =
         </p>
         <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#515154]">
           <li><strong>Apple Books (macOS / iOS):</strong> Double-click the <code>.epub</code> file or share it via AirDrop / Files.</li>
-          <li><strong>Kindle (Send to Kindle):</strong> Upload the EPUB through Amazon’s Send to Kindle web or desktop app.</li>
+          <li><strong>Kindle (Send to Kindle):</strong> Upload the EPUB through Amazon’s Send to Kindle web or desktop app — step by step in <a href={GUIDES.sendToKindle.href} class="font-semibold text-[#0a84ff] hover:underline">how to send EPUB files to Kindle</a>.</li>
           <li><strong>Kobo / Calibre / PocketBook:</strong> Copy the <code>.epub</code> file to your reader over USB or import it into Calibre.</li>
         </ul>
         <p class="mt-4 text-xs text-[#6e6e73]">
           Hit an issue with missing images or broken links? Read our <a href="/html-to-epub-troubleshooting/" class="font-semibold text-[#0a84ff] hover:underline">HTML to EPUB Troubleshooting Guide</a>.
         </p>
       </section>
+    </div>
+    <div class="mt-8">
+      <RelatedLinks
+        heading="Detailed Guides for Each Step"
+        links={[
+          USE_CASES.savedWebpage,
+          USE_CASES.mergeHtml,
+          GUIDES.missingImages,
+          GUIDES.brokenToc,
+          GUIDES.sendToKindle,
+          GUIDE_HUBS.troubleshooting,
+        ]}
+      />
     </div>
   </article>
 </BaseLayout>

@@ -1,0 +1,186 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Azw3ConverterApp from '@/components/Azw3ConverterApp';
+import FaqSection from '@/components/seo/FaqSection.astro';
+import RelatedLinks from '@/components/seo/RelatedLinks.astro';
+import { CORE_TOOLS, GUIDES } from '@/config/site';
+import { faqPageSchema, webApplicationSchema, type FaqItem } from '@/lib/seo/schema';
+
+const pageTitle = 'DRM-Free AZW3 to EPUB Converter – Local Kindle File Tool';
+const pageDescription =
+  'DRM-free only: convert Kindle AZW3, KF8 and MOBI files to EPUB 3 for Kobo, Apple Books or Calibre, with covers and images kept. Runs locally in your browser.';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Which AZW3 files will this convert?',
+    a: 'Only DRM-free ones: AZW3/KF8 or MOBI files from DRM-free publishers and bundles, Calibre exports, KindleGen/Kindle Previewer output and your own books. Books bought in the Kindle Store and downloaded through “Download & Transfer via USB” are normally DRM-protected and will be declined.',
+  },
+  {
+    q: 'How do I know if my AZW3 is DRM-protected?',
+    a: 'Drop it in. ChapterBind reads the PalmDOC encryption flag before anything else; if it is set you get a DRM_PROTECTED message within a second and nothing is converted. ChapterBind does not remove DRM.',
+  },
+  {
+    q: 'Will the EPUB work on Kobo and Apple Books?',
+    a: 'Yes. Output is a standard EPUB 3 with nav.xhtml, a cover declared for both EPUB 3 and EPUB 2 readers, and the original chapter images. Copy it to a Kobo over USB or open it in Books on Mac, iPhone or iPad.',
+  },
+  {
+    q: 'Are the cover and chapter images preserved?',
+    a: 'Yes. JPEG and PNG image records are extracted from the Kindle container and placed in the EPUB (or inlined into the single-file HTML export).',
+  },
+  {
+    q: 'Are my Kindle files uploaded?',
+    a: 'No. Binary parsing and EPUB packaging happen inside your browser tab — useful for review copies and personal documents you should not upload.',
+  },
+  {
+    q: 'Can I fix the cover after converting?',
+    a: 'Yes. Click “Change EPUB Cover →” on the export card to open the new EPUB in the EPUB Cover Changer without downloading and re-uploading it.',
+  },
+];
+
+const structuredData = [
+  webApplicationSchema({
+    name: 'ChapterBind DRM-Free AZW3 to EPUB Converter',
+    path: CORE_TOOLS.azw3ToEpub.href,
+    description: pageDescription,
+    featureList: [
+      'Convert DRM-free AZW3 / KF8 and MOBI to EPUB 3',
+      'Also export MOBI 6 or single-file HTML',
+      'Keeps cover art, chapter images and metadata',
+      'Detects and declines DRM-protected files',
+      'Runs locally in the browser with no upload',
+    ],
+  }),
+  faqPageSchema(faqItems),
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDescription}
+  canonicalPath={CORE_TOOLS.azw3ToEpub.href}
+  structuredData={structuredData}
+  breadcrumbs={[{ name: 'AZW3 to EPUB Converter', path: CORE_TOOLS.azw3ToEpub.href }]}
+>
+  <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <div class="mb-1 text-xs font-semibold text-[#6e6e73]">
+          <a href="/" class="hover:text-[#0a84ff] hover:underline">Home</a>
+          <span aria-hidden="true" class="mx-1.5">/</span>
+          <span class="text-[#1d1d1f]">AZW3 to EPUB</span>
+        </div>
+        <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
+          Convert DRM-Free AZW3 &amp; KF8 to EPUB
+        </h1>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#515154] sm:text-base">
+          Move DRM-free Kindle <code>.azw3</code>, <code>.kf8</code> and <code>.mobi</code> books to <strong>Kobo</strong>, <strong>Apple Books</strong> or <strong>Calibre</strong> as clean EPUB 3 — converted locally in your browser.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs text-[#6e6e73]">
+        <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
+          AZW3 → EPUB / MOBI / HTML
+        </span>
+        <span class="rounded-full border border-black/10 bg-white px-3 py-1 font-medium">
+          DRM-free files only
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="AZW3 to EPUB workspace" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+    <div role="note" class="mb-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <strong>DRM-Free Only.</strong> Kindle Store purchases are usually DRM-protected and will be declined — this tool does not remove DRM. It works with DRM-free publisher files, Calibre/KindleGen output and your own books.
+    </div>
+    <Azw3ConverterApp client:load />
+  </section>
+
+  <div class="mx-auto max-w-7xl space-y-10 px-4 pt-4 pb-12 sm:px-6">
+    {/* 3-Step Guide */}
+    <section aria-labelledby="azw3-steps-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="azw3-steps-heading" class="text-2xl font-bold text-[#1d1d1f]">
+        How to Convert DRM-Free AZW3 to EPUB
+      </h2>
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 1</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Upload DRM-Free AZW3 / KF8</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+            Drop your local <code>.azw3</code>, <code>.kf8</code>, or <code>.mobi</code> file—or click <strong>Try Sample Book</strong>—to inspect chapters, title, author, and cover art.
+          </p>
+        </div>
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 2</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Pick Output Format</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+            Select <strong>EPUB 3</strong> (recommended for Apple Books, Kobo, and modern Kindles), legacy <strong>MOBI</strong>, or single-file <strong>Clean HTML</strong>, and edit metadata if needed.
+          </p>
+        </div>
+        <div class="rounded-xl border border-black/8 bg-[#f5f5f7]/70 p-4">
+          <div class="text-xs font-bold text-[#0a84ff]">STEP 3</div>
+          <h3 class="mt-1 text-base font-bold text-[#1d1d1f]">Export &amp; Refine</h3>
+          <p class="mt-1.5 text-xs leading-relaxed text-[#515154]">
+            Download your converted ebook immediately—or pass an exported EPUB 3 straight into the <strong>EPUB Cover Changer</strong> to update its cover art.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    {/* Limits & DRM Policy */}
+    <section aria-labelledby="azw3-limits-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="azw3-limits-heading" class="text-xl font-bold text-[#1d1d1f]">
+        Supported Formats, Guardrail Limits &amp; DRM Policy
+      </h2>
+      <div class="mt-4 overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-black/10 text-[#6e6e73]">
+              <th class="py-2.5 pr-4 font-semibold">Item</th>
+              <th class="py-2.5 font-semibold">Details</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-black/8 text-[#1d1d1f]">
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Supported Inputs</td>
+              <td class="py-2.5">DRM-free <code>.azw3</code> (KF8), <code>.kf8</code>, <code>.mobi</code>, and <code>.prc</code> PalmDB files up to 50 MB</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Supported Outputs</td>
+              <td class="py-2.5">Valid <strong>EPUB 3</strong> (with TOC &amp; cover), <strong>MOBI 6</strong> (PalmDOC LZ77), and standalone <strong>HTML</strong></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">DRM Protection</td>
+              <td class="py-2.5">Encrypted Kindle files (PalmDOC encryption flag ≠ 0) are declined cleanly; DRM removal is not supported</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 pr-4 font-medium">Local Processing</td>
+              <td class="py-2.5">100% browser-side parsing and repackaging; no cloud storage or server uploads</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="azw3-move-heading" class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
+      <h2 id="azw3-move-heading" class="text-2xl font-bold text-[#1d1d1f]">Where the EPUB Goes Next</h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 text-sm text-[#515154]">
+        <div><h3 class="font-bold text-[#1d1d1f]">Kobo</h3><p class="mt-1">Plug in over USB and copy the <code>.epub</code> to the reader’s root folder, or add it to Kobo Desktop. Renaming to <code>.kepub.epub</code> enables Kobo’s faster renderer.</p></div>
+        <div><h3 class="font-bold text-[#1d1d1f]">Apple Books</h3><p class="mt-1">Double-click on a Mac, or on iPhone/iPad open the file in Files and share to Books. Books syncs it through iCloud.</p></div>
+        <div><h3 class="font-bold text-[#1d1d1f]">Calibre</h3><p class="mt-1">Drag the EPUB into your library. Because the source was converted to standard EPUB 3, Calibre sees a normal book rather than a Kindle container.</p></div>
+      </div>
+      <p class="mt-4 text-sm"><a href={GUIDES.azw3ToKobo.href} class="font-semibold text-[#0a84ff] hover:underline">Full guide: moving DRM-free AZW3 books to Kobo or Apple Books →</a></p>
+    </section>
+
+    <FaqSection heading="AZW3 to EPUB FAQ" items={faqItems} />
+
+    <RelatedLinks
+      links={[
+        GUIDES.azw3ToKobo,
+        GUIDES.epubVsMobi,
+        CORE_TOOLS.coverChanger,
+        CORE_TOOLS.epubToMobi,
+        GUIDES.localVsCloud,
+        CORE_TOOLS.htmlToEpub,
+      ]}
+    />
+  </div>
+</BaseLayout>

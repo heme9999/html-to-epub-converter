@@ -1,0 +1,118 @@
+---
+import ScenarioLayout from '@/layouts/ScenarioLayout.astro';
+import ConverterApp from '@/components/ConverterApp';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import type { FaqItem } from '@/lib/seo/schema';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'How many HTML files can I merge into one EPUB?',
+    a: 'Up to 30 chapters per book, with 50 files in total (chapters plus images), 5 MB per HTML file and 50 MB for the whole project. For longer works, split them into volumes.',
+  },
+  {
+    q: 'How is the Table of Contents built?',
+    a: 'Each HTML file becomes a top-level TOC entry, titled from its first h1/h2 or <title>. h2 and h3 headings inside the chapter become nested entries. You can rename any chapter before export and the TOC follows.',
+  },
+  {
+    q: 'What order do the chapters end up in?',
+    a: 'The order shown in the chapter list. Drag the ⋮⋮ handle or use the ↑ / ↓ buttons to rearrange; the spine, TOC and chapter file numbers follow that order at export.',
+  },
+  {
+    q: 'Do links between my HTML files still work?',
+    a: 'Yes. A link like chapter-03.html#scene-2 is rewritten to the matching EPUB chapter and anchor. Links to pages you did not import are turned into plain text and listed in Diagnostics.',
+  },
+  {
+    q: 'Can I add a pasted article as one of the chapters?',
+    a: 'Yes. Use Paste HTML / Text to add a chapter from copied content, then drag it into place among your files.',
+  },
+];
+
+const howTo = {
+  name: 'Merge multiple HTML files into one EPUB',
+  steps: [
+    { name: 'Select all chapter files', text: 'Click Add HTML Chapters and multi-select every .html file (or Select Folder).' },
+    { name: 'Order and rename', text: 'Drag chapters into reading order and fix any titles inline.' },
+    { name: 'Check the TOC', text: 'Open the Table of Contents preview to confirm nesting from your headings.' },
+    { name: 'Export one EPUB', text: 'Add title, author and cover, then click Convert to EPUB.' },
+  ],
+};
+---
+
+<ScenarioLayout
+  title="Merge Multiple HTML Files into One EPUB with TOC"
+  description="Merge up to 30 HTML files into a single EPUB 3 with a nested Table of Contents. Drag to reorder, rename chapters, keep cross-links. Local, 50 MB limit, no upload."
+  path={USE_CASES.mergeHtml.href}
+  h1="Merge Multiple HTML Files into One EPUB"
+  lead="Turn a folder of chapter files — a web serial, exported blog series or static-site book — into one EPUB with a proper Table of Contents. Select them all at once, sort, and export."
+  breadcrumbName="Merge HTML Files"
+  parentTool={CORE_TOOLS.htmlToEpub}
+  appName="ChapterBind HTML Chapter Merger"
+  featureList={[
+    'Merge up to 30 HTML chapters into one EPUB 3',
+    'Drag-and-drop chapter ordering and inline renaming',
+    'Nested Table of Contents from h1–h3 headings',
+    'Cross-chapter links rewritten automatically',
+    '50 MB local project limit with no upload',
+  ]}
+  pills={['Up to 30 chapters', '50 MB local limit', 'Auto TOC from headings']}
+  faqItems={faqItems}
+  related={[
+    USE_CASES.savedWebpage,
+    GUIDES.brokenToc,
+    GUIDES.missingImages,
+    GUIDES.localVsCloud,
+    CORE_TOOLS.coverChanger,
+    CORE_TOOLS.htmlToEpub,
+  ]}
+  howTo={howTo}
+>
+  <Fragment slot="tool">
+    <script is:inline>
+      try {
+        if (
+          localStorage.getItem('chapterbind_workspace_fallback_v1') ||
+          localStorage.getItem('chapterbind_has_draft_v1') === '1'
+        ) {
+          document.documentElement.dataset.restoringDraft = '1';
+        }
+      } catch {}
+    </script>
+    <ConverterApp client:load focus="merge" />
+  </Fragment>
+
+  <h2>Before You Merge: Name and Structure Your Files</h2>
+  <ul>
+    <li><strong>Prefix file names with numbers</strong> (<code>01-prologue.html</code>, <code>02-arrival.html</code>…). Your file picker lists them in that order, which makes the initial chapter list easier to check.</li>
+    <li><strong>Start each file with one <code>&lt;h1&gt;</code></strong> holding the chapter title. Use <code>&lt;h2&gt;</code>/<code>&lt;h3&gt;</code> for scenes or sections you want nested in the TOC.</li>
+    <li><strong>Keep images in a shared folder</strong> next to the HTML files and select the whole parent folder, so relative <code>src</code> paths resolve.</li>
+  </ul>
+
+  <h2>How Merging Works</h2>
+  <ol>
+    <li>Each HTML file is cleaned (scripts, forms, inline styles removed) and serialised as its own XHTML chapter: <code>chapter-001.xhtml</code>, <code>chapter-002.xhtml</code>…</li>
+    <li>Duplicate or invalid <code>id</code> attributes inside a chapter are renamed to unique, valid XML ids, and links that point at them are updated.</li>
+    <li>Same-named images from different folders (<code>ch1/fig.png</code>, <code>ch2/fig.png</code>) get distinct names so neither overwrites the other.</li>
+    <li>A <code>nav.xhtml</code> TOC is generated from the chapter order plus nested headings, and an optional in-book contents page can be included.</li>
+  </ol>
+
+  <h2>Local Merging vs Online Upload Converters</h2>
+  <p>
+    Many free online converters accept one file at a time, or cap free uploads at a handful of files and roughly 10 MB. A 30-chapter serial with illustrations breaks those limits quickly — and every chapter is uploaded to someone else’s server.
+  </p>
+  <table>
+    <thead><tr><th></th><th>Typical free online converter</th><th>ChapterBind</th></tr></thead>
+    <tbody>
+      <tr><td>Files per book</td><td>Often 1, or a few on free tiers</td><td>Up to 30 chapters, 50 files</td></tr>
+      <tr><td>Size</td><td>Commonly ~10 MB free limit</td><td>50 MB project</td></tr>
+      <tr><td>Chapter order</td><td>Upload order, rarely editable</td><td>Drag to reorder, rename inline</td></tr>
+      <tr><td>Where files go</td><td>Uploaded to a server</td><td>Stay in your browser</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Troubleshooting a Merged Book</h2>
+  <ul>
+    <li><strong>TOC shows only file names:</strong> the files have no headings or <code>&lt;title&gt;</code>. Rename chapters in the list, or add an <code>&lt;h1&gt;</code> to each file.</li>
+    <li><strong>TOC is flat:</strong> sections are bold paragraphs rather than <code>&lt;h2&gt;</code>. See <a href="/guides/fix-broken-epub-toc/">fixing a broken EPUB TOC</a>.</li>
+    <li><strong>Over 30 chapters:</strong> split into Volume 1 / Volume 2, or combine short chapters into one HTML file before importing.</li>
+  </ul>
+</ScenarioLayout>

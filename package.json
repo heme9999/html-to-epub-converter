@@ -10,7 +10,8 @@
     "typecheck": "astro check && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "generate:samples": "node --experimental-strip-types scripts/generate-sample-epubs.ts"
+    "generate:samples": "node --experimental-strip-types scripts/generate-sample-epubs.ts",
+    "verify:seo": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.0",

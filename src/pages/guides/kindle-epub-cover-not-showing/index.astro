@@ -1,0 +1,112 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.kindleCoverNotShowing;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="You send an EPUB to your Kindle, it arrives with every chapter intact — and a plain grey placeholder where the cover should be. The cause is almost always one of four things, and three of them live inside the EPUB’s package file. Here is how to tell which one you have and how to fix it."
+  cta={{
+    href: USE_CASES.coverKindle.href,
+    label: 'Fix the cover for Kindle',
+    text: 'Want the quick fix? Re-save the book with a Kindle-ready cover — both cover tags written, 1600×2560 preset, no upload.',
+  }}
+  related={[GUIDES.sendToKindle, GUIDES.coverSize, GUIDES.epubVsMobi, CORE_TOOLS.coverChanger]}
+  howTo={{
+    name: 'Fix an EPUB cover that does not show on Kindle',
+    steps: [
+      { name: 'Check the cover declarations', text: 'Open the OPF and confirm there is a meta name="cover" pointing at the image item id, and an item with properties="cover-image".' },
+      { name: 'Check the image itself', text: 'Make sure the cover is a real JPEG or PNG and its media-type and extension match its contents.' },
+      { name: 'Re-save with a cover changer', text: 'Use a tool that writes both declarations and validates the image, such as ChapterBind’s EPUB Cover Changer.' },
+      { name: 'Delete cached copies', text: 'Remove the old document from the Kindle and from Manage Your Content and Devices, then sync.' },
+      { name: 'Send again', text: 'Send the fixed EPUB through Send to Kindle.' },
+    ],
+  }}
+>
+  <h2>How Kindle Finds a Cover</h2>
+  <p>
+    An EPUB is a ZIP file. Inside it, the <strong>package document</strong> (a file ending in <code>.opf</code>) lists every file in the book and says which image is the cover. There are two ways to say that:
+  </p>
+  <ul>
+    <li><strong>EPUB 3 style:</strong> the image’s manifest entry carries <code>properties="cover-image"</code>.</li>
+    <li><strong>EPUB 2 style:</strong> the metadata contains <code>&lt;meta name="cover" content="ID"/&gt;</code>, where <code>ID</code> is the manifest id of the image.</li>
+  </ul>
+  <p>
+    Apple Books, Kobo and most modern apps accept either. When you use Send to Kindle, Amazon converts the EPUB into its own format, and in practice that conversion is far more reliable when the EPUB 2 meta tag is present and correct. A well-made EPUB 3 includes both.
+  </p>
+
+  <h2>Cause 1: Only the EPUB 3 Cover Flag Is Present</h2>
+  <p>
+    Many generators — scripts, some Markdown pipelines, older web-to-EPUB extensions — produce valid EPUB 3 with only <code>properties="cover-image"</code>. EPUBCheck passes it, Apple Books shows the cover, and Kindle shows grey.
+  </p>
+  <p><strong>How to check:</strong> unzip the EPUB (rename it to <code>.zip</code> on a computer), open the <code>.opf</code> file in a text editor, and search for <code>name="cover"</code>. If there is no match, this is your problem.</p>
+  <p><strong>Fix:</strong> add a meta tag that names the image item, for example:</p>
+  <pre><code>&lt;meta name="cover" content="cover-img"/&gt;
+...
+&lt;item id="cover-img" href="images/cover.jpg" media-type="image/jpeg" properties="cover-image"/&gt;</code></pre>
+
+  <h2>Cause 2: The Meta Tag Points at the Wrong Item</h2>
+  <p>
+    The <code>content</code> value must be the <em>manifest id of an image</em>. Common mistakes:
+  </p>
+  <ul>
+    <li>pointing it at <code>cover.xhtml</code> (the cover <em>page</em>) instead of the image;</li>
+    <li>using the file name (<code>cover.jpg</code>) when the id is something else, like <code>img01</code>;</li>
+    <li>two different cover declarations that disagree — the meta tag names one image while <code>cover-image</code> sits on another.</li>
+  </ul>
+  <p><strong>Fix:</strong> make exactly one image the cover and point both declarations at it.</p>
+
+  <h2>Cause 3: The Image Doesn’t Match Its Label</h2>
+  <p>
+    Kindle’s thumbnail step is strict about image formats. It fails quietly when:
+  </p>
+  <ul>
+    <li>a PNG is named <code>cover.jpg</code> or declared as <code>image/jpeg</code> (or the reverse);</li>
+    <li>the cover is WebP, AVIF, HEIC or an SVG drawing — fine in a browser, unreliable on Kindle;</li>
+    <li>the image is enormous (tens of megapixels) or uses CMYK colour from a print file.</li>
+  </ul>
+  <p>
+    <strong>Fix:</strong> export the cover as an RGB JPEG around 1600×2560 pixels and a few hundred kilobytes to a couple of megabytes. Make sure the extension, the <code>media-type</code> and the real format agree. The <a href={GUIDES.coverSize.href}>cover size guide</a> covers dimensions in detail.
+  </p>
+
+  <h2>Cause 4: An Old Thumbnail Is Cached</h2>
+  <p>
+    Kindle stores documents and their thumbnails by identity. If you send a fixed file with the same title and identifier, your library may keep showing the first version. To clear it:
+  </p>
+  <ol>
+    <li>On the device, remove the download (or delete the file if you copied it over USB).</li>
+    <li>On Amazon, go to <strong>Manage Your Content and Devices → Content → Docs</strong> and delete the old document.</li>
+    <li>On the Kindle, run <strong>Sync Your Kindle</strong> from settings.</li>
+    <li>Send the fixed EPUB again.</li>
+  </ol>
+  <p class="callout">
+    USB sideloading has an extra quirk: on some Kindle firmware, thumbnails for personal documents copied over USB can be replaced by a generic cover after the device syncs. If that happens repeatedly, sending through Send to Kindle is the reliable route.
+  </p>
+
+  <h2>Fixing It Without Editing XML</h2>
+  <p>
+    Editing the OPF by hand works, but re-zipping an EPUB correctly is fiddly — the <code>mimetype</code> file must be first and uncompressed, or readers reject the book. ChapterBind’s <a href={CORE_TOOLS.coverChanger.href}>EPUB Cover Changer</a> does all of the above in one save:
+  </p>
+  <ul>
+    <li>removes any old or conflicting cover flags;</li>
+    <li>adds your image once, with matching extension and <code>media-type</code> (and refuses to save if the bytes don’t match);</li>
+    <li>writes both <code>properties="cover-image"</code> and <code>&lt;meta name="cover"&gt;</code> pointing at it;</li>
+    <li>creates a cover page if the book has none, and repackages with a correct <code>mimetype</code> entry.</li>
+  </ul>
+  <p>
+    Chapters and fonts are copied unchanged. Then do the cache clean-up in Cause 4 and send the book again.
+  </p>
+
+  <h2>Quick Diagnosis Table</h2>
+  <table>
+    <thead><tr><th>Symptom</th><th>Most likely cause</th></tr></thead>
+    <tbody>
+      <tr><td>Cover fine in Apple Books, grey on Kindle</td><td>Missing EPUB 2 meta tag (Cause 1)</td></tr>
+      <tr><td>Cover page shows inside the book, but not as thumbnail</td><td>Meta tag points at the XHTML page (Cause 2)</td></tr>
+      <tr><td>No cover anywhere, even in Books</td><td>Wrong image format or mislabelled file (Cause 3)</td></tr>
+      <tr><td>Old cover still visible after fixing</td><td>Cached document (Cause 4)</td></tr>
+    </tbody>
+  </table>
+</GuideLayout>

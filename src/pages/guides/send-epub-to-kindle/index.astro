@@ -1,0 +1,96 @@
+---
+import GuideLayout from '@/layouts/GuideLayout.astro';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+
+const guide = GUIDES.sendToKindle;
+---
+
+<GuideLayout
+  guide={guide}
+  intro="Kindle reads EPUB files — you just can’t copy them straight onto the device. Amazon’s Send to Kindle service takes your EPUB, converts it, and delivers it to every Kindle and Kindle app on your account. There are four ways in: the website, email, the mobile app and the desktop app. Here is each one, plus what to check if the book arrives broken."
+  cta={{
+    href: USE_CASES.coverKindle.href,
+    label: 'Prepare the cover for Kindle',
+    text: 'Before sending: make sure the cover will survive Amazon’s conversion. Re-save it with Kindle-ready cover tags in one step.',
+  }}
+  related={[GUIDES.kindleCoverNotShowing, GUIDES.epubVsMobi, GUIDES.coverSize, CORE_TOOLS.htmlToEpub]}
+  howTo={{
+    name: 'Send an EPUB file to Kindle',
+    steps: [
+      { name: 'Open Send to Kindle', text: 'Go to amazon.com/sendtokindle and sign in with the Amazon account your Kindle uses.' },
+      { name: 'Add the EPUB', text: 'Drag the .epub file onto the page or click Select files.' },
+      { name: 'Choose options', text: 'Keep “Add to your Kindle Library” checked so the book syncs to all devices.' },
+      { name: 'Send', text: 'Click Send and wait a few minutes for delivery.' },
+      { name: 'Sync the Kindle', text: 'On the Kindle, connect to Wi-Fi and run Sync to download the book.' },
+    ],
+  }}
+>
+  <h2>Before You Send: Three Quick Checks</h2>
+  <ul>
+    <li><strong>It must be DRM-free.</strong> Store-bought EPUBs from other shops with DRM will be rejected.</li>
+    <li><strong>Send EPUB, not MOBI.</strong> Send to Kindle no longer accepts MOBI files. If you have a MOBI, you need the EPUB (see <a href={GUIDES.epubVsMobi.href}>EPUB vs MOBI</a>).</li>
+    <li><strong>Check the cover.</strong> A cover that only uses the EPUB 3 declaration often arrives as a grey placeholder — details in <a href={GUIDES.kindleCoverNotShowing.href}>why EPUB covers don’t show on Kindle</a>.</li>
+  </ul>
+
+  <h2>Method 1: Send to Kindle Website (Easiest)</h2>
+  <ol>
+    <li>Open <strong>amazon.com/sendtokindle</strong> in any desktop browser and sign in.</li>
+    <li>Drag the <code>.epub</code> onto the page, or click <strong>Select files from device</strong>.</li>
+    <li>Leave <strong>Add to your Kindle Library</strong> checked — that keeps a copy in the cloud and syncs reading position across devices.</li>
+    <li>Click <strong>Send</strong>. Small books arrive within a minute or two; large image-heavy books can take longer.</li>
+  </ol>
+  <p>The website accepts much larger files than email and shows an error immediately if conversion fails, which makes it the best choice for troubleshooting.</p>
+
+  <h2>Method 2: Email to Your Kindle Address</h2>
+  <ol>
+    <li>Find your Send-to-Kindle address: on Amazon, <strong>Manage Your Content and Devices → Preferences → Personal Document Settings</strong>. It looks like <code>name_abc123@kindle.com</code>.</li>
+    <li>On the same page, add the email address you’ll send from to the <strong>Approved Personal Document E-mail List</strong>. Mail from other addresses is silently dropped.</li>
+    <li>Email the EPUB as an attachment. The subject and body can be empty.</li>
+    <li>You’ll receive a confirmation email from Amazon; in some cases you need to click a verification link in it before delivery.</li>
+  </ol>
+  <p class="callout">Email has a 50 MB attachment limit (and your email provider may have a lower one). Use the website or app for bigger books.</p>
+
+  <h2>Method 3: Kindle App on iPhone or Android</h2>
+  <ol>
+    <li>Install the Kindle app and sign in with the same Amazon account.</li>
+    <li>Find the EPUB in the Files app (iPhone) or your Downloads/file manager (Android).</li>
+    <li>Tap <strong>Share</strong> and choose <strong>Kindle</strong>. Confirm the title and tap <strong>Send</strong>.</li>
+    <li>The book appears in the app’s library and on your Kindle after it syncs.</li>
+  </ol>
+  <p>
+    This pairs nicely with browser tools on the phone: for example, <a href={USE_CASES.coverIphone.href}>change the cover in Safari</a>, then share the result straight to Kindle without touching a computer.
+  </p>
+
+  <h2>Method 4: Send to Kindle Desktop App</h2>
+  <p>
+    Amazon offers a Send to Kindle app for Windows and macOS. After installing, you can right-click an EPUB and choose <strong>Send to Kindle</strong>, or drag files onto the app window. It’s handy for sending many books in one go.
+  </p>
+
+  <h2>What About USB?</h2>
+  <p>
+    Copying an EPUB onto a Kindle over USB doesn’t work — Kindle e-readers don’t open EPUB files directly. Over USB you can only load Kindle formats such as MOBI or AZW3. For older Kindles that are not connected to an Amazon account, the <a href={CORE_TOOLS.epubToMobi.href}>EPUB to MOBI converter</a> produces a file you can drag into the <code>documents</code> folder.
+  </p>
+
+  <h2>Managing Books You’ve Sent</h2>
+  <p>
+    Everything sent with “Add to your Kindle Library” is stored under <strong>Manage Your Content and Devices → Content → Docs</strong>. From there you can deliver a document to another device, delete old versions, or download the converted file. A few practical tips:
+  </p>
+  <ul>
+    <li><strong>Updating a book:</strong> delete the old document there <em>and</em> on the device before sending a corrected version, or your library may show both — or keep the old cover.</li>
+    <li><strong>Collections:</strong> on the Kindle, long-press a book and choose <strong>Add to collection</strong> to group personal documents apart from store purchases.</li>
+    <li><strong>Reading position:</strong> sync across devices works for documents in your library, as long as Whispersync for documents is enabled in Preferences.</li>
+    <li><strong>Storage:</strong> personal documents count against a generous free cloud allowance; heavy image books use more of it.</li>
+  </ul>
+
+  <h2>If the Book Arrives Broken</h2>
+  <table>
+    <thead><tr><th>Problem</th><th>Likely cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>“We couldn’t convert your document”</td><td>Malformed EPUB (bad ZIP, invalid XHTML)</td><td>Rebuild with a standards-compliant tool; check with EPUBCheck</td></tr>
+      <tr><td>Grey or generic cover</td><td>Missing EPUB 2 cover tag or mislabelled image</td><td><a href={USE_CASES.coverKindle.href}>Re-save the cover for Kindle</a></td></tr>
+      <tr><td>Missing images</td><td>Images were remote URLs or not packed</td><td><a href={GUIDES.missingImages.href}>Fix missing images</a> and rebuild</td></tr>
+      <tr><td>No table of contents</td><td>No nav document or no headings</td><td><a href={GUIDES.brokenToc.href}>Fix the TOC</a></td></tr>
+      <tr><td>Email never arrives</td><td>Sender not on approved list</td><td>Add your address under Personal Document Settings</td></tr>
+    </tbody>
+  </table>
+</GuideLayout>

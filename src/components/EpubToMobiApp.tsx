@@ -406,11 +406,11 @@ export default function EpubToMobiApp() {
                   type="button"
                   onClick={async () => {
                     await saveCoverHandoffEpub(book.fileName, bookBytes);
-                    window.location.assign('/epub-cover-converter/?from=converter');
+                    window.location.assign('/epub-cover-changer/?from=converter');
                   }}
                   className="mt-2.5 w-full rounded-xl border border-black/15 bg-white px-3 py-2 text-xs font-semibold text-[#1d1d1f] hover:border-[#0a84ff] hover:text-[#0a84ff]"
                 >
-                  Want to replace cover first? Open Cover Converter →
+                  Want to replace cover first? Open Cover Changer →
                 </button>
               )}
             </div>

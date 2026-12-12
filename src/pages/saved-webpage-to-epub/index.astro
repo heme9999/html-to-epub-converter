@@ -1,0 +1,121 @@
+---
+import ScenarioLayout from '@/layouts/ScenarioLayout.astro';
+import ConverterApp from '@/components/ConverterApp';
+import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
+import type { FaqItem } from '@/lib/seo/schema';
+
+const faqItems: FaqItem[] = [
+  {
+    q: 'Why do images disappear when I convert a saved webpage?',
+    a: 'The .html file only contains references like page_files/photo.jpg. If you give a converter the HTML alone, those files are missing. Select the folder that contains both the HTML and its _files folder so every referenced image is available.',
+  },
+  {
+    q: 'Which “Save as” option should I use?',
+    a: 'Chrome and Edge: “Webpage, Complete”. Firefox: “Web Page, complete”. Safari saves .webarchive by default, which is not HTML — use “Page Source” or File → Export, or save from Chrome/Firefox instead.',
+  },
+  {
+    q: 'What about images that were still remote URLs?',
+    a: 'Lazy-loaded images that had not loaded when you saved stay as https:// links. ChapterBind never downloads from the web, so those show up in Diagnostics as missing. Scroll the whole page before saving so the browser fetches them.',
+  },
+  {
+    q: 'Will menus, ads and comments end up in the EPUB?',
+    a: 'Reader Cleanup removes common navigation, sidebar, cookie-banner, share and comment blocks. For stubborn layouts, copy just the article text and use Paste HTML / Text instead.',
+  },
+  {
+    q: 'Can I combine several saved pages into one book?',
+    a: 'Yes. Put each page and its _files folder in one parent folder and select that folder. Each HTML file becomes a chapter.',
+  },
+];
+
+const howTo = {
+  name: 'Convert a saved webpage with its _files folder to EPUB',
+  steps: [
+    { name: 'Save the page completely', text: 'Use Save Page As → Webpage, Complete after scrolling to load every image.' },
+    { name: 'Keep the pair together', text: 'Make sure page.html and page_files/ sit side by side in one folder.' },
+    { name: 'Select the folder', text: 'Click Select Saved Page Folder and choose the folder that contains both.' },
+    { name: 'Check Diagnostics', text: 'Confirm images are matched; attach any that are listed as missing.' },
+    { name: 'Export', text: 'Click Convert to EPUB to download the book with images embedded.' },
+  ],
+};
+---
+
+<ScenarioLayout
+  title="Convert Saved Webpage (.html + _files Folder) to EPUB"
+  description="Convert a saved webpage and its _files image folder to EPUB without losing pictures. Select both together; relative image paths are matched and embedded locally."
+  path={USE_CASES.savedWebpage.href}
+  h1="Convert a Saved Webpage (.html + _files Folder) to EPUB"
+  lead="When a browser saves a page “complete”, it writes page.html plus a page_files folder of images. Give the converter both — select the parent folder below — and every picture lands in the EPUB."
+  breadcrumbName="Saved Webpage to EPUB"
+  parentTool={CORE_TOOLS.htmlToEpub}
+  appName="ChapterBind Saved Webpage to EPUB Converter"
+  featureList={[
+    'Matches relative image paths from page_files folders',
+    'Folder picker that imports HTML and images together',
+    'Reader Cleanup removes menus, sidebars and banners',
+    'Reports unmatched or remote images with inline attach',
+    'No upload: the saved page stays on your device',
+  ]}
+  pills={['Keeps _files images', 'Folder import', 'Reader Cleanup']}
+  faqItems={faqItems}
+  related={[
+    GUIDES.missingImages,
+    USE_CASES.mergeHtml,
+    GUIDES.sendToKindle,
+    GUIDES.localVsCloud,
+    CORE_TOOLS.htmlToEpub,
+    CORE_TOOLS.coverChanger,
+  ]}
+  howTo={howTo}
+>
+  <Fragment slot="tool">
+    <script is:inline>
+      try {
+        if (
+          localStorage.getItem('chapterbind_workspace_fallback_v1') ||
+          localStorage.getItem('chapterbind_has_draft_v1') === '1'
+        ) {
+          document.documentElement.dataset.restoringDraft = '1';
+        }
+      } catch {}
+    </script>
+    <ConverterApp client:load focus="saved-webpage" />
+  </Fragment>
+
+  <h2>What a “Saved Webpage” Actually Is</h2>
+  <p>After <strong>Save Page As → Webpage, Complete</strong> you get two things side by side:</p>
+  <pre><code>Long Read.html
+Long Read_files/
+  ├── hero.jpg
+  ├── figure-1.png
+  └── style.css</code></pre>
+  <p>
+    Inside the HTML, images point into the folder: <code>&lt;img src="Long%20Read_files/hero.jpg"&gt;</code>. The HTML on its own has no pictures in it — which is why converting just the <code>.html</code> gives you an EPUB full of empty boxes.
+  </p>
+
+  <h2>How Images Are Matched</h2>
+  <ol>
+    <li>When you pick the folder, every file inside it is read locally, keeping its relative path.</li>
+    <li>Each <code>src</code> in the HTML is decoded (<code>%20</code> → space, etc.) and resolved against the HTML file’s location.</li>
+    <li>Matching JPEG and PNG files are packed into <code>EPUB/images/</code>; WebP, GIF and BMP are converted to PNG. Files with the same name from different folders get distinct names.</li>
+    <li>Paths are rewritten to the new locations, and anything that could not be matched is listed in <strong>Diagnostics</strong> with an <strong>Attach file</strong> button.</li>
+  </ol>
+
+  <h2>Browser-by-Browser Save Tips</h2>
+  <table>
+    <thead><tr><th>Browser</th><th>Save option</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Chrome / Edge</td><td>Webpage, Complete</td><td>Creates <code>_files</code> folder. Scroll first so lazy images load.</td></tr>
+      <tr><td>Firefox</td><td>Web Page, complete</td><td>Same <code>_files</code> layout.</td></tr>
+      <tr><td>Safari (Mac)</td><td>Web Archive (default)</td><td><code>.webarchive</code> is not HTML. Use Chrome/Firefox, or copy the article and use Paste.</td></tr>
+      <tr><td>Mobile browsers</td><td>Usually PDF or single file</td><td>Use Paste HTML / Text with the copied article instead.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Limits and Gotchas</h2>
+  <ul>
+    <li><strong>Remote images</strong> (<code>https://…</code>) are never fetched. Scroll the page fully before saving so the browser stores them locally.</li>
+    <li><strong>CSS background images</strong> and images drawn by JavaScript are not content images and won’t be included.</li>
+    <li><strong>Per-image limit</strong> is 10 MB / 16 megapixels; the whole project is 50 MB.</li>
+    <li><strong>Paywalled or interactive pages</strong> often save as an empty shell. Copying the visible text into Paste mode works better.</li>
+  </ul>
+</ScenarioLayout>
