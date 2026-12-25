@@ -2,8 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EpubStudioHub from '@/components/EpubStudioHub';
 import FaqSection from '@/components/seo/FaqSection.astro';
+import AdSlot from '@/components/ads/AdSlot.astro';
 import { CORE_TOOLS, GUIDES, GUIDE_HUBS, USE_CASES } from '@/config/site';
-import { faqPageSchema, webApplicationSchema, type FaqItem } from '@/lib/seo/schema';
+import { faqPageSchema, organizationSchema, webApplicationSchema, webSiteSchema, type FaqItem } from '@/lib/seo/schema';
 
 const pageTitle = 'ChapterBind – Free Browser-Local EPUB Maker & Cover Changer';
 const pageDescription =
@@ -76,6 +77,8 @@ const faqItems: FaqItem[] = [
 ];
 
 const structuredData = [
+  webSiteSchema(),
+  organizationSchema(),
   webApplicationSchema({
     name: 'ChapterBind EPUB Maker & Ebook Tools',
     path: '/',
@@ -97,6 +100,7 @@ const structuredData = [
   description={pageDescription}
   canonicalPath="/"
   structuredData={structuredData}
+  allowAds
   breadcrumbs={[]}
 >
   {/* Hero: H1 + one-line subtitle + drop zone, all above the fold */}
@@ -233,6 +237,8 @@ const structuredData = [
         </article>
       </div>
     </section>
+
+    <AdSlot name="homeBelowTools" />
 
     <FaqSection heading="Frequently Asked Questions" items={faqItems} id="hub-faq-heading" />
 

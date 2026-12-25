@@ -9,7 +9,7 @@ export const SITE = {
   baseUrl: SITE_URL,
   contactEmail: 'mayday0064@gmail.com',
   googleSiteVerification: 'wMz2VDeMwD8R6yiCgJIqFD_wM2wSzrSEauzvCtzKHyw',
-  lastUpdated: '2026-12-12',
+  lastUpdated: '2026-12-25',
   tagline: 'Browser-local EPUB maker, EPUB cover changer, and Kindle format toolkit.',
 } as const;
 
@@ -127,7 +127,7 @@ export const GUIDES = {
     description:
       'Step-by-step instructions for sending EPUB files to a Kindle via the Send to Kindle website, your Kindle email address, the Kindle mobile app and the desktop app.',
     datePublished: '2026-12-12',
-    dateModified: '2026-12-12',
+    dateModified: '2026-12-25',
   },
   missingImages: {
     href: '/guides/fix-missing-images-html-to-epub/',
@@ -167,7 +167,7 @@ export const GUIDES = {
     description:
       'Find your DRM-free AZW3 files, check whether they are really DRM-free, convert them to EPUB 3 and load them onto a Kobo or into Apple Books with covers intact.',
     datePublished: '2026-12-12',
-    dateModified: '2026-12-12',
+    dateModified: '2026-12-25',
   },
   localVsCloud: {
     href: '/guides/browser-local-vs-cloud-epub-converters/',
@@ -177,7 +177,7 @@ export const GUIDES = {
     description:
       'What actually happens to a manuscript uploaded to a cloud EPUB converter, how browser-local conversion differs, and how to verify a tool never uploads your file.',
     datePublished: '2026-12-12',
-    dateModified: '2026-12-12',
+    dateModified: '2026-12-25',
   },
 } as const satisfies Record<string, GuideMeta>;
 
@@ -191,6 +191,7 @@ export const INFO_PAGES = {
   about: { href: '/about/', label: 'About' },
   contact: { href: '/contact/', label: 'Contact' },
   privacy: { href: '/privacy/', label: 'Privacy Policy' },
+  terms: { href: '/terms/', label: 'Terms of Use' },
 } as const satisfies Record<string, NavLink>;
 
 export const GUIDE_CATEGORIES: readonly GuideCategory[] = ['Covers & Kindle', 'HTML to EPUB', 'Formats & Privacy'];
@@ -227,9 +228,16 @@ export const FOOTER_COLUMNS: ReadonlyArray<{ heading: string; links: readonly Na
       INFO_PAGES.about,
       INFO_PAGES.contact,
       INFO_PAGES.privacy,
+      INFO_PAGES.terms,
     ],
   },
 ];
+
+/** Last-modified date per route for sitemap.xml; falls back to SITE.lastUpdated. */
+export function routeLastModified(route: string): string {
+  const guide = Object.values(GUIDES).find((g) => g.href === route);
+  return guide?.dateModified ?? SITE.lastUpdated;
+}
 
 /** Pages excluded from sitemap.xml (non-indexable). Everything else under src/pages is included. */
 export const SITEMAP_EXCLUDE: readonly string[] = ['/404/'];

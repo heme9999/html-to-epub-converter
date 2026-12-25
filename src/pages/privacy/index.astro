@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { SITE } from '@/config/site';
+import { INFO_PAGES, SITE } from '@/config/site';
+import { ADSENSE_VERIFY_ENABLED } from '@/config/ads.mjs';
 
 const title = 'Privacy Policy – In-Browser EPUB & Ebook Processing | ChapterBind';
 const description =
-  'Learn how ChapterBind processes HTML, EPUB, MOBI, AZW3, and cover image files locally in your browser without file uploads, user accounts, or server storage.';
+  'How ChapterBind processes HTML, EPUB, MOBI, AZW3 and cover files locally in your browser, what it stores on your device, and what hosting and advertising data applies.';
+
+const linkClass = 'font-semibold text-[#0a84ff] hover:underline';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/privacy/" breadcrumbs={[{ name: 'Privacy Policy', path: '/privacy/' }]}>
@@ -15,42 +18,110 @@ const description =
         Last updated: <time datetime={SITE.lastUpdated}>{SITE.lastUpdated}</time>
       </p>
 
-      <div class="mt-6 space-y-5 text-sm leading-relaxed text-[#515154]">
+      <div class="mt-6 space-y-6 text-sm leading-relaxed text-[#515154]">
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Summary</h2>
+          <ul class="mt-1.5 list-disc space-y-1 pl-5">
+            <li>The files you convert are processed inside your browser and are never uploaded to ChapterBind or any conversion server.</li>
+            <li>There are no user accounts. Some tools save a draft or a hand-off copy in your browser’s own storage on your device; this page lists exactly what and how to remove it.</li>
+            <li>
+              {ADSENSE_VERIFY_ENABLED
+                ? 'The site may show ads served by Google, which uses cookies as described in the advertising section below.'
+                : 'ChapterBind currently sets no advertising or analytics cookies and loads no third-party tracking scripts.'}
+            </li>
+          </ul>
+        </section>
+
         <section>
           <h2 class="text-lg font-bold text-[#1d1d1f]">In-Browser File Processing</h2>
           <p class="mt-1.5">
-            ChapterBind runs HTML parsing, sanitization, image matching, EPUB 3 ZIP creation, EPUB cover framing, PalmDOC/MOBI packing, and DRM-free AZW3/KF8 parsing directly inside your browser using JavaScript. Your selected documents, images, book metadata, and converted ebooks are never sent to an external conversion server.
+            ChapterBind runs HTML parsing, sanitization, image matching, EPUB 3 ZIP creation, EPUB cover framing, PalmDOC/MOBI packing, and DRM-free AZW3/KF8 parsing directly inside your browser using JavaScript. Your selected documents, images, book metadata, and converted ebooks are never sent to an external conversion server. Once a page has loaded, the tools keep working with your network disconnected.
           </p>
         </section>
 
         <section>
-          <h2 class="text-lg font-bold text-[#1d1d1f]">No Accounts or Cloud Document Storage</h2>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">What Is Stored on Your Device</h2>
           <p class="mt-1.5">
-            You do not need an account to convert files. Workspace state lives in your browser tab memory and clears when you refresh or click <strong>Clear All</strong>.
+            Nothing below ever leaves your browser. It lives in the browser storage for this website on your device, and other websites cannot read it.
+          </p>
+          <ul class="mt-2 list-disc space-y-2 pl-5">
+            <li>
+              <strong>HTML to EPUB draft auto-save.</strong> On the HTML to EPUB, Merge HTML and Saved Webpage pages, your chapters, images, book details and settings are saved automatically in IndexedDB (database <code>chapterbind_workspace_db</code>) and, for smaller drafts, in localStorage (<code>chapterbind_workspace_fallback_v1</code>, plus the flag <code>chapterbind_has_draft_v1</code>). This lets an unfinished book survive a refresh or a closed tab. The draft stays until you click <strong>Clear All</strong>, delete the last chapter, or clear this site’s data in your browser settings.
+            </li>
+            <li>
+              <strong>Cross-tool hand-off.</strong> When you click a button such as “Change EPUB Cover →” or “Convert to MOBI →”, a copy of the file is placed in sessionStorage and IndexedDB (database <code>chapterbind_cover_handoff_db</code>) so the next tool can open it without re-uploading. The copy is deleted as soon as the next tool opens it; <strong>Clear All</strong> also removes any hand-off copies that were never opened. sessionStorage copies are discarded by the browser when the tab closes.
+            </li>
+            <li>
+              <strong>Cover Changer, AZW3 to EPUB and EPUB to MOBI.</strong> Files you open in these tools are held only in the memory of the open tab (apart from the hand-off copy above) and are gone when you close or refresh the tab.
+            </li>
+          </ul>
+          <p class="mt-2">
+            On a shared or public computer, use a private/incognito window or click <strong>Clear All</strong> when you finish. To remove everything at once, clear site data for this website in your browser settings.
           </p>
         </section>
 
         <section>
           <h2 class="text-lg font-bold text-[#1d1d1f]">How Untrusted HTML Is Handled</h2>
           <p class="mt-1.5">
-            Imported HTML is parsed offline with DOMPurify and stripped of scripts, event handlers, forms, iframes, and unsafe URLs before rendering inside a sandboxed preview frame (<code>&lt;iframe sandbox=""&gt;</code>) or writing EPUB XHTML files. Remote image and stylesheet URLs inside imported HTML are blocked rather than fetched.
+            Imported HTML is parsed offline with DOMPurify and stripped of scripts, event handlers, forms, iframes, and unsafe URLs before rendering inside a sandboxed preview frame (<code>&lt;iframe sandbox=""&gt;</code>) or writing EPUB XHTML files. Remote image and stylesheet URLs inside imported HTML are blocked rather than fetched, so opening a saved page does not contact the sites it came from.
           </p>
         </section>
 
         <section>
-          <h2 class="text-lg font-bold text-[#1d1d1f]">Static Hosting Logs</h2>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Cookies, Analytics &amp; Advertising</h2>
+          {ADSENSE_VERIFY_ENABLED ? (
+            <div class="mt-1.5 space-y-2">
+              <p>
+                ChapterBind is free and is supported by advertising served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet.
+              </p>
+              <p>
+                You can opt out of personalised advertising in{' '}
+                <a href="https://adssettings.google.com/" class={linkClass} rel="noopener">Google Ads Settings</a>, and opt out of some third-party vendors’ use of cookies for personalised advertising at{' '}
+                <a href="https://optout.aboutads.info/" class={linkClass} rel="noopener">aboutads.info</a>. Learn more in{' '}
+                <a href="https://policies.google.com/technologies/partner-sites" class={linkClass} rel="noopener">How Google uses information from sites or apps that use its services</a>.
+              </p>
+              <p>
+                Visitors in the European Economic Area, the United Kingdom and Switzerland are asked for consent through a Google-certified consent message before personalised ads or advertising cookies are used, and can change that choice at any time from the privacy link shown in the consent message.
+              </p>
+              <p>
+                Ads are shown only on article and tool information sections, never inside the file tools, and ChapterBind never sends the contents of files you convert to advertising networks.
+              </p>
+            </div>
+          ) : (
+            <p class="mt-1.5">
+              ChapterBind currently sets no cookies of its own, runs no analytics, and shows no advertising. If advertising is introduced in the future, this policy will be updated before any advertising script is loaded, and it will describe the cookies involved and how to opt out.
+            </p>
+          )}
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Hosting Logs</h2>
           <p class="mt-1.5">
-            This site is served as static files via Cloudflare Pages. Standard HTTP access logs handled by the hosting provider record page requests (such as visiting <code>/</code>) and never receive the contents of local files you select in the converter.
+            This site is served as static files by Cloudflare Pages. Like any web host, Cloudflare processes standard request data — IP address, browser user agent, the page requested and the time — to deliver pages and protect the site from abuse, under the{' '}
+            <a href="https://www.cloudflare.com/privacypolicy/" class={linkClass} rel="noopener">Cloudflare Privacy Policy</a>. These requests never contain the files you open in the tools.
           </p>
         </section>
 
         <section>
-          <h2 class="text-lg font-bold text-[#1d1d1f]">Contact</h2>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Email</h2>
           <p class="mt-1.5">
-            Questions about this privacy policy can be sent to{' '}
-            <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-[#0a84ff] hover:underline">
-              {SITE.contactEmail}
-            </a>.
+            If you email us, we receive your email address and message and use them only to reply. Please do not attach copyrighted books or confidential manuscripts; a description of the problem, or a small sample file you made yourself, is enough.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Children</h2>
+          <p class="mt-1.5">
+            ChapterBind is a general-audience utility and is not directed at children under 13. It does not knowingly collect personal information from anyone.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Changes &amp; Contact</h2>
+          <p class="mt-1.5">
+            When this policy changes, the “Last updated” date above changes too. See also our{' '}
+            <a href={INFO_PAGES.terms.href} class={linkClass}>Terms of Use</a>. Questions about privacy can be sent to{' '}
+            <a href={`mailto:${SITE.contactEmail}`} class={linkClass}>{SITE.contactEmail}</a>.
           </p>
         </section>
       </div>

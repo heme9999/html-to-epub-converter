@@ -39,3 +39,15 @@ npm run verify:seo   # Post-build SEO acceptance checks on dist/ (titles, canoni
 - `src/config/site.ts` is the route registry (core tools, use-case pages, guides, footer columns).
 - `/sitemap.xml` and `/robots.txt` are generated at build time by `src/pages/sitemap.xml.ts` and `src/pages/robots.txt.ts`; every page under `src/pages` is included automatically except those in `SITEMAP_EXCLUDE`.
 - Renamed routes are 301-redirected in `public/_redirects` (`/epub-cover-converter/` → `/epub-cover-changer/`, `/azw3-converter/` → `/azw3-to-epub/`).
+
+## Advertising (AdSense) — off by default
+
+All ad wiring is build-time gated in `src/config/ads.mjs`; with no env vars the site ships zero ad code and no `ads.txt`. Ads can never turn on for a `*.pages.dev` or localhost `SITE_URL`.
+
+| Stage | Build env (Cloudflare Pages) | Result |
+|---|---|---|
+| Now | — | No ad code, privacy policy states no ad cookies |
+| Applying (custom domain) | `SITE_URL=https://<domain>` `PUBLIC_ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX` | `google-adsense-account` meta, `/ads.txt`, Google ad disclosure in `/privacy/` |
+| After approval | + `PUBLIC_ADS_ENABLED=true` `PUBLIC_AD_SLOT_GUIDE_BOTTOM` `PUBLIC_AD_SLOT_TOOL_BELOW` `PUBLIC_AD_SLOT_HOME_BELOW` | `adsbygoogle.js` + manual `<AdSlot />` units below the tools / after guide prose |
+
+Pages opt in with `allowAds` on `BaseLayout`; trust pages (privacy, terms, about, contact) and 404 never do. Keep Auto Ads off in the AdSense dashboard and enable its built-in Privacy & messaging CMP for EEA/UK/CH. `X-Frame-Options: DENY` in `public/_headers` is intentional: manual ad units work (ads render in their own child iframes), but the AdSense dashboard's Auto Ads preview cannot frame the site. `npm run verify:seo` fails the build if ad code leaks into a build without ad config or onto a no-ads page, or if `ads.txt` is wrong.

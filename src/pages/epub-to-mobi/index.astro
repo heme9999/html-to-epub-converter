@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EpubToMobiApp from '@/components/EpubToMobiApp';
 import FaqSection from '@/components/seo/FaqSection.astro';
+import AdSlot from '@/components/ads/AdSlot.astro';
 import RelatedLinks from '@/components/seo/RelatedLinks.astro';
 import { CORE_TOOLS, GUIDES } from '@/config/site';
 import { faqPageSchema, webApplicationSchema, type FaqItem } from '@/lib/seo/schema';
@@ -58,6 +59,7 @@ const structuredData = [
   description={pageDescription}
   canonicalPath={CORE_TOOLS.epubToMobi.href}
   structuredData={structuredData}
+  allowAds
   breadcrumbs={[{ name: 'EPUB to MOBI Converter', path: CORE_TOOLS.epubToMobi.href }]}
 >
   <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
@@ -158,6 +160,8 @@ const structuredData = [
         </table>
       </div>
     </section>
+
+    <AdSlot name="toolBelowFold" />
 
     <FaqSection heading="EPUB to MOBI FAQ" items={faqItems} />
 

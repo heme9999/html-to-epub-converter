@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { SITE } from '@/config/site';
+import { GUIDE_HUBS, INFO_PAGES, SITE } from '@/config/site';
+import { ADSENSE_VERIFY_ENABLED } from '@/config/ads.mjs';
 
 const title = 'About ChapterBind – Browser-Local EPUB Maker & Ebook Tools';
 const description =
-  'Who builds ChapterBind, what its browser-local EPUB tools do and do not do, the standards they follow, and how to report a conversion bug.';
+  'Who builds ChapterBind and why, what its browser-local EPUB tools do and do not do, how they are tested, how the guides are written, and how to report a bug.';
+
+const linkClass = 'font-semibold text-[#0a84ff] hover:underline';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/about/" breadcrumbs={[{ name: 'About', path: '/about/' }]}>
@@ -12,37 +15,67 @@ const description =
     <div class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
       <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f]">About ChapterBind</h1>
 
-      <div class="mt-5 space-y-5 text-sm leading-relaxed text-[#515154]">
+      <div class="mt-5 space-y-6 text-sm leading-relaxed text-[#515154]">
         <p>
-          <strong>ChapterBind</strong> is a browser-local EPUB converter and ebook maker studio built for readers archiving saved web articles, authors assembling multi-chapter HTML drafts into EPUB 3 books, and owners managing DRM-free EPUB, MOBI, and AZW3 libraries offline.
+          <strong>ChapterBind</strong> is a set of free ebook tools that run entirely in your web browser: turn HTML chapters and saved web pages into EPUB 3 books, add or replace EPUB covers, and move DRM-free books between Kindle and EPUB formats — without uploading a single file.
         </p>
 
         <section>
-          <h2 class="text-lg font-bold text-[#1d1d1f]">Supported Tools &amp; Boundaries</h2>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Who Runs It and Why</h2>
+          <p class="mt-1.5">
+            ChapterBind is built and maintained by an independent developer, not a company or an e-reader vendor. It started from a small, recurring annoyance: getting a long article, a serialized story or a draft manuscript onto an e-reader meant either uploading private text to an unknown conversion server or installing desktop software and doing a multi-step round-trip just to change one cover image. Modern browsers can read, rewrite and zip files locally, so the tools here do exactly that — the conversion happens on your device, and the website itself is only a set of static files.
+          </p>
+          <p class="mt-2">
+            The same reasoning shaped the scope. ChapterBind focuses on a few jobs that are awkward elsewhere — especially on an iPhone or iPad, where desktop converters cannot run — and tries to do them carefully rather than offering dozens of formats.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Tools &amp; Boundaries</h2>
           <ul class="mt-2 list-disc space-y-1.5 pl-5">
-            <li><a href="/html-to-epub/" class="font-semibold text-[#0a84ff] hover:underline">HTML to EPUB Converter</a>: packages HTML chapters, pasted articles, and local images into valid EPUB 3.0 / 3.3 books.</li>
-            <li><a href="/epub-to-mobi/" class="font-semibold text-[#0a84ff] hover:underline">EPUB to MOBI Converter</a>: unpacks EPUB 2/3 locally and builds PalmDOC LZ77 compressed MOBI 6 containers.</li>
-            <li><a href="/epub-cover-changer/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Changer</a>: adds or replaces covers on existing EPUB files with Kindle, Kobo and original-ratio presets, writing both EPUB 3 and EPUB 2 cover declarations.</li>
-            <li><a href="/azw3-to-epub/" class="font-semibold text-[#0a84ff] hover:underline">AZW3 to EPUB Converter</a>: converts DRM-free Kindle AZW3/KF8 and MOBI files into EPUB 3, MOBI, or clean standalone HTML.</li>
-            <li>Does not crawl live URLs, strip or bypass DRM, or convert fixed-layout PDF/Word documents.</li>
+            <li><a href="/html-to-epub/" class={linkClass}>HTML to EPUB Converter</a>: packages HTML chapters, pasted articles and local images into EPUB 3 books with a generated table of contents.</li>
+            <li><a href="/epub-cover-changer/" class={linkClass}>EPUB Cover Changer</a>: adds or replaces covers on existing EPUB 2 / EPUB 3 files with Kindle, Kobo and original-ratio presets, rewriting only the package file and the image.</li>
+            <li><a href="/azw3-to-epub/" class={linkClass}>AZW3 to EPUB Converter</a>: converts DRM-free Kindle AZW3/KF8 and MOBI files into EPUB 3, MOBI or standalone HTML.</li>
+            <li><a href="/epub-to-mobi/" class={linkClass}>EPUB to MOBI Converter</a>: builds PalmDOC-compressed MOBI files for older Kindles that need USB sideloading.</li>
+            <li>ChapterBind does not fetch live URLs, does not remove or bypass DRM (protected files are detected and declined), and does not convert PDF or Word documents.</li>
           </ul>
         </section>
 
         <section>
-          <h2 class="text-lg font-bold text-[#1d1d1f]">Validation Standards</h2>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Standards &amp; Testing</h2>
           <p class="mt-1.5">
-            The EPUB generator packages an uncompressed <code>mimetype</code> first entry, <code>META-INF/container.xml</code>, <code>EPUB/package.opf</code>, <code>EPUB/nav.xhtml</code>, reflowable styles, and XHTML5 chapter documents verified against W3C EPUBCheck 5.1.0.
+            Generated EPUBs follow the W3C EPUB 3 package structure: an uncompressed <code>mimetype</code> first entry, <code>META-INF/container.xml</code>, a package document, a navigation document, reflowable styles and XHTML chapter files. Cover changes write both the EPUB 3 <code>cover-image</code> property and the EPUB 2 <code>&lt;meta name="cover"&gt;</code> declaration, because Kindle conversion and older readers look for different ones.
+          </p>
+          <p class="mt-2">
+            An automated test suite runs on every change and checks EPUB packaging, cover replacement on EPUB 2 and EPUB 3 books, DRM detection, MOBI writing and AZW3 parsing. The Cover Changer also includes a built-in structural check. These checks are not a substitute for W3C EPUBCheck: if you plan to submit a book to a store, validate the final file with EPUBCheck as well.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">How the Guides Are Written</h2>
+          <p class="mt-1.5">
+            The <a href={GUIDE_HUBS.index.href} class={linkClass}>guides</a> explain the problems these tools exist to solve — covers missing on Kindle, images lost in conversion, broken tables of contents — and are written independently of Amazon, Apple, Kobo and every other vendor mentioned. Third-party services change, so each guide shows when it was last updated, and corrections are welcome by email.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Cost</h2>
+          <p class="mt-1.5">
+            {ADSENSE_VERIFY_ENABLED ? (
+              <>The tools are free and need no account. The site is supported by advertising, described in the <a href={INFO_PAGES.privacy.href} class={linkClass}>Privacy Policy</a>; ads are never placed inside the tools themselves.</>
+            ) : (
+              <>The tools are free and need no account. Hosting static files is inexpensive; if the site ever carries advertising to cover its costs, the <a href={INFO_PAGES.privacy.href} class={linkClass}>Privacy Policy</a> will describe it first, and ads will never be placed inside the tools themselves.</>
+            )}
           </p>
         </section>
 
         <section>
           <h2 class="text-lg font-bold text-[#1d1d1f]">Feedback &amp; Bug Reports</h2>
           <p class="mt-1.5">
-            If an HTML input triggers an unexpected EPUBCheck warning or layout issue, reach out via our{' '}
-            <a href="/contact/" class="font-semibold text-[#0a84ff] hover:underline">Contact page</a> or email{' '}
-            <a href={`mailto:${SITE.contactEmail}`} class="font-semibold text-[#0a84ff] hover:underline">
-              {SITE.contactEmail}
-            </a>.
+            If a file does not convert cleanly or a reader displays the result oddly, see the{' '}
+            <a href="/html-to-epub-troubleshooting/" class={linkClass}>troubleshooting guide</a> or write via the{' '}
+            <a href={INFO_PAGES.contact.href} class={linkClass}>Contact page</a>, or email{' '}
+            <a href={`mailto:${SITE.contactEmail}`} class={linkClass}>{SITE.contactEmail}</a>.
           </p>
         </section>
       </div>

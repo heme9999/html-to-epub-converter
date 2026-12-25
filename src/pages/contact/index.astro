@@ -1,10 +1,12 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { SITE } from '@/config/site';
+import { GUIDE_HUBS, INFO_PAGES, SITE } from '@/config/site';
 
 const title = 'Contact ChapterBind – Bug Reports & EPUB Feedback | ChapterBind';
 const description =
-  'Contact ChapterBind to report HTML to EPUB conversion edge cases, reader rendering bugs, or missing feature requests.';
+  'Contact ChapterBind to report conversion bugs, e-reader display problems, guide corrections, feature requests, or privacy and copyright questions.';
+
+const linkClass = 'font-semibold text-[#0a84ff] hover:underline';
 ---
 
 <BaseLayout title={title} description={description} canonicalPath="/contact/" breadcrumbs={[{ name: 'Contact', path: '/contact/' }]}>
@@ -12,32 +14,56 @@ const description =
     <div class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
       <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f]">Contact ChapterBind</h1>
       <p class="mt-3 text-sm leading-relaxed text-[#515154]">
-        Encountered an HTML structure that didn’t convert cleanly, an EPUBCheck warning on a specific input, or a compatibility issue on your e-reader? Let us know so we can reproduce and fix it.
+        ChapterBind is maintained by one independent developer, and every message is read by a person. Email is the only contact channel — there is no account system, support ticket queue or chat bot.
       </p>
 
       <div class="mt-6 rounded-xl border border-black/10 bg-[#f5f5f7] p-5">
-        <div class="text-xs font-bold tracking-wide text-[#515154] uppercase">Direct Email</div>
+        <div class="text-xs font-bold tracking-wide text-[#515154] uppercase">Email</div>
         <a
-          href={`mailto:${SITE.contactEmail}?subject=ChapterBind%20HTML%20to%20EPUB%20Feedback`}
+          href={`mailto:${SITE.contactEmail}?subject=ChapterBind%20feedback`}
           class="mt-1 inline-block text-base font-bold text-[#0a84ff] hover:underline"
         >
           {SITE.contactEmail}
         </a>
         <p class="mt-2 text-xs leading-relaxed text-[#515154]">
-          When reporting a conversion bug, please mention your target e-reader (Apple Books, Kindle, Kobo, Calibre) and any diagnostic warning code shown in the converter.
+          Replies can take a few days. Bug reports that include the details below are the fastest to reproduce and fix.
         </p>
       </div>
 
-      <div class="mt-6 flex flex-wrap gap-3 text-xs">
-        <a href="/" class="font-semibold text-[#0a84ff] hover:underline">← Back to EPUB Studio</a>
-        <span class="text-[#6e6e73]">·</span>
-        <a href="/html-to-epub/" class="font-semibold text-[#0a84ff] hover:underline">
-          HTML to EPUB Converter
-        </a>
-        <span class="text-[#6e6e73]">·</span>
-        <a href="/html-to-epub-troubleshooting/" class="font-semibold text-[#0a84ff] hover:underline">
-          Troubleshooting Guide
-        </a>
+      <div class="mt-6 space-y-5 text-sm leading-relaxed text-[#515154]">
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Reporting a Conversion Bug</h2>
+          <ul class="mt-2 list-disc space-y-1 pl-5">
+            <li>Which tool you used (HTML to EPUB, Cover Changer, AZW3 to EPUB or EPUB to MOBI).</li>
+            <li>Your browser and device, for example “Safari on iPhone 15” or “Chrome on Windows 11”.</li>
+            <li>Where you opened the result — Kindle model or app, Apple Books, Kobo, Calibre — and what looked wrong.</li>
+            <li>Any warning or error code shown in the tool’s diagnostics panel.</li>
+          </ul>
+          <p class="mt-2">
+            Please don’t attach copyrighted books or confidential manuscripts. A short description, a screenshot, or a small test file you created yourself is enough, and keeps your private writing private.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Guide Corrections &amp; Feature Requests</h2>
+          <p class="mt-1.5">
+            Kindle, Apple Books and Kobo change their behaviour from time to time. If a guide no longer matches what you see, tell us which page and step so it can be updated. Requests for new tools or options are welcome too, as long as they fit the browser-local, DRM-free scope described on the <a href={INFO_PAGES.about.href} class={linkClass}>About page</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Privacy &amp; Copyright</h2>
+          <p class="mt-1.5">
+            For privacy questions see the <a href={INFO_PAGES.privacy.href} class={linkClass}>Privacy Policy</a>; for usage rules and copyright notices about content on this website, see the <a href={INFO_PAGES.terms.href} class={linkClass}>Terms of Use</a>. ChapterBind does not store user files, so it cannot recover, delete or look up a file you converted.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">Before You Write</h2>
+          <p class="mt-1.5">
+            Many common problems — missing images, blank Kindle covers, a broken table of contents — already have step-by-step fixes in the <a href="/html-to-epub-troubleshooting/" class={linkClass}>troubleshooting guide</a> and the <a href={GUIDE_HUBS.index.href} class={linkClass}>ebook guides</a>.
+          </p>
+        </section>
       </div>
     </div>
   </article>

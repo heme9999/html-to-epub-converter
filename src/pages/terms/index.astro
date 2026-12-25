@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { INFO_PAGES, SITE } from '@/config/site';
+
+const title = 'Terms of Use – Free Browser-Local EPUB Tools | ChapterBind';
+const description =
+  'Terms for using ChapterBind’s free browser-local EPUB tools: your responsibility for converted content, the DRM-free-only rule, no warranty, and trademarks.';
+
+const linkClass = 'font-semibold text-[#0a84ff] hover:underline';
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/terms/" breadcrumbs={[{ name: 'Terms of Use', path: '/terms/' }]}>
+  <article class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <div class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
+      <h1 class="display-heading text-3xl font-extrabold text-[#1d1d1f]">Terms of Use</h1>
+      <p class="mt-3 text-sm leading-relaxed text-[#515154]">
+        Last updated: <time datetime={SITE.lastUpdated}>{SITE.lastUpdated}</time>
+      </p>
+
+      <div class="mt-6 space-y-6 text-sm leading-relaxed text-[#515154]">
+        <p>
+          By using ChapterBind (this website and its in-browser tools) you agree to these terms. If you do not agree, please do not use the tools.
+        </p>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">1. What ChapterBind Provides</h2>
+          <p class="mt-1.5">
+            ChapterBind offers free tools that run in your web browser: an HTML to EPUB converter, an EPUB cover changer, a DRM-free AZW3 to EPUB converter and an EPUB to MOBI converter, plus written guides. Files are processed on your own device and are not uploaded to us. No account is needed, and the tools may change, gain or lose features, or be discontinued at any time.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">2. Your Content and Your Rights</h2>
+          <p class="mt-1.5">
+            You are responsible for the files you open and the ebooks you create. Only convert, modify or add covers to content you wrote yourself, content in the public domain, content whose licence allows it, or copies you are otherwise entitled to adapt for your own personal reading. That includes cover images: use artwork you created, licensed, or are permitted to use. Converting a file does not give you any right to share or sell it.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">3. DRM-Free Files Only</h2>
+          <p class="mt-1.5">
+            ChapterBind does not remove, bypass or weaken digital rights management. The AZW3 and EPUB tools detect DRM-protected files and decline to process them. Do not use the tools, or try to modify them, to circumvent copy protection.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">4. Acceptable Use</h2>
+          <p class="mt-1.5">
+            Do not use ChapterBind to infringe anyone’s copyright or other rights, to distribute malware inside ebook files, or to interfere with the website’s operation (for example by automated scraping at a volume that degrades the service for others).
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">5. No Warranty</h2>
+          <p class="mt-1.5">
+            The tools and guides are provided “as is” and “as available”, without warranties of any kind. Conversions may lose formatting, and a generated EPUB or MOBI may display differently on different readers or be rejected by a store’s own validation. Always keep your original files; ChapterBind never needs to modify them, and you should not rely on it as your only copy of anything. Guides describe third-party services such as Send to Kindle as we understand them at the time of writing; those services can change without notice.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">6. Limitation of Liability</h2>
+          <p class="mt-1.5">
+            To the fullest extent permitted by law, ChapterBind and its operator are not liable for any loss of data, files, revenue or any indirect or consequential damage arising from your use of, or inability to use, the tools or guides. Where liability cannot be excluded, it is limited to the amount you paid to use the service, which is zero.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">7. Trademarks and Independence</h2>
+          <p class="mt-1.5">
+            ChapterBind is an independent project. It is not affiliated with, endorsed by or sponsored by Amazon (Kindle, Send to Kindle), Apple (Apple Books), Rakuten Kobo, Calibre, the Archive of Our Own or the Organization for Transformative Works, or the W3C. Those names are trademarks of their respective owners and are used here only to describe compatibility.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">8. Copyright Concerns</h2>
+          <p class="mt-1.5">
+            ChapterBind does not host user files, so there is nothing on our servers to take down. If you believe content on this website itself (text or images on these pages) infringes your rights, email{' '}
+            <a href={`mailto:${SITE.contactEmail}?subject=ChapterBind%20copyright%20notice`} class={linkClass}>{SITE.contactEmail}</a>{' '}
+            with the page address and details, and we will review it promptly.
+          </p>
+        </section>
+
+        <section>
+          <h2 class="text-lg font-bold text-[#1d1d1f]">9. Changes and Contact</h2>
+          <p class="mt-1.5">
+            We may update these terms; the date above shows the latest version, and continued use after a change means you accept it. How your data is handled is described in the{' '}
+            <a href={INFO_PAGES.privacy.href} class={linkClass}>Privacy Policy</a>. Questions:{' '}
+            <a href={INFO_PAGES.contact.href} class={linkClass}>Contact ChapterBind</a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

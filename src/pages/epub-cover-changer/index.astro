@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import EpubCoverChangerApp from '@/components/EpubCoverChangerApp';
 import FaqSection from '@/components/seo/FaqSection.astro';
+import AdSlot from '@/components/ads/AdSlot.astro';
 import RelatedLinks from '@/components/seo/RelatedLinks.astro';
 import { CORE_TOOLS, GUIDES, USE_CASES } from '@/config/site';
 import { faqPageSchema, webApplicationSchema, type FaqItem } from '@/lib/seo/schema';
@@ -59,6 +60,7 @@ const structuredData = [
   description={pageDescription}
   canonicalPath={CORE_TOOLS.coverChanger.href}
   structuredData={structuredData}
+  allowAds
   breadcrumbs={[{ name: 'EPUB Cover Changer', path: CORE_TOOLS.coverChanger.href }]}
 >
   <section class="mx-auto max-w-7xl px-4 pt-6 pb-4 sm:px-6 sm:pt-8">
@@ -168,6 +170,8 @@ const structuredData = [
         </ul>
       </div>
     </section>
+
+    <AdSlot name="toolBelowFold" />
 
     <FaqSection heading="EPUB Cover Changer FAQ" items={faqItems} />
 

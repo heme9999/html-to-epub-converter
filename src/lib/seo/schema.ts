@@ -71,3 +71,34 @@ export function howToSchema(params: {
     })),
   };
 }
+
+export function organizationSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${absoluteUrl('/')}#organization`,
+    name: SITE.brandName,
+    url: absoluteUrl('/'),
+    logo: absoluteUrl('/og-image.png'),
+    email: SITE.contactEmail,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: SITE.contactEmail,
+      url: absoluteUrl('/contact/'),
+    },
+  };
+}
+
+export function webSiteSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${absoluteUrl('/')}#website`,
+    name: SITE.brandName,
+    url: absoluteUrl('/'),
+    description: SITE.tagline,
+    inLanguage: 'en',
+    publisher: { '@id': `${absoluteUrl('/')}#organization` },
+  };
+}

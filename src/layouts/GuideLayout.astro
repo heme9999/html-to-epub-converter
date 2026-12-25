@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ToolCta from '@/components/seo/ToolCta.astro';
 import RelatedLinks from '@/components/seo/RelatedLinks.astro';
+import AdSlot from '@/components/ads/AdSlot.astro';
 import { GUIDE_HUBS, type GuideMeta, type NavLink } from '@/config/site';
 import { articleSchema, howToSchema } from '@/lib/seo/schema';
 
@@ -24,6 +25,7 @@ if (howTo) schemas.push(howToSchema({ name: howTo.name, path: guide.href, steps:
   description={guide.description}
   canonicalPath={guide.href}
   ogType="article"
+  allowAds
   structuredData={schemas}
   breadcrumbs={[
     { name: 'Guides', path: GUIDE_HUBS.index.href },
@@ -52,6 +54,8 @@ if (howTo) schemas.push(howToSchema({ name: howTo.name, path: guide.href, steps:
     <div class="guide-prose rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
       <slot />
     </div>
+
+    <AdSlot name="guideBottom" />
 
     <div class="mt-8">
       <RelatedLinks links={related} heading="Related Guides & Tools" />

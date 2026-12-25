@@ -1,0 +1,41 @@
+---
+/**
+ * Manual, below-the-fold AdSense unit. Renders nothing at all unless ads are enabled
+ * for this build (ADS_SLOTS_ENABLED) and a slot id is configured. Height is reserved
+ * up front so a filled ad cannot shift the layout (CLS).
+ *
+ * Placement rules: never above or inside a tool workspace, never next to file pickers
+ * or Convert / Download buttons, never on trust pages or the 404 page.
+ */
+import { ADS_SLOTS_ENABLED, ADSENSE_CLIENT_ID, AD_SLOTS, type AdSlotName } from '@/config/ads.mjs';
+
+interface Props {
+  name: AdSlotName;
+  class?: string;
+}
+
+const { name, class: className = '' } = Astro.props;
+const slotId = AD_SLOTS[name];
+const render = ADS_SLOTS_ENABLED && Boolean(slotId);
+---
+
+{
+  render && (
+    <aside aria-label="Advertisement" class={`my-8 ${className}`}>
+      <div class="mb-1 text-center text-[10px] font-semibold tracking-wide text-[#6e6e73] uppercase">
+        Advertisement
+      </div>
+      <div class="min-h-[280px]">
+        <ins
+          class="adsbygoogle"
+          style="display:block"
+          data-ad-client={ADSENSE_CLIENT_ID}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+        <script is:inline>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>
+  )
+}

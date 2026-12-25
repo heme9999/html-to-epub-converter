@@ -9,7 +9,7 @@ const description =
   'Troubleshooting hub for HTML to EPUB problems: missing images, empty or broken TOC, duplicate IDs, layout changes, and covers that do not show on Kindle.';
 const path = GUIDE_HUBS.troubleshooting.href;
 const structuredData = [
-  articleSchema({ href: path, title, description, datePublished: '2026-11-18', dateModified: '2026-12-12' }),
+  articleSchema({ href: path, title, description, datePublished: '2026-11-18', dateModified: '2026-12-25' }),
 ];
 ---
 
@@ -23,7 +23,7 @@ const structuredData = [
 >
   <article class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
     <header class="rounded-2xl border border-black/10 bg-white p-6 shadow-xs sm:p-8">
-      <div class="text-xs font-bold tracking-wider text-[#0a84ff] uppercase">Troubleshooting Hub · Updated <time datetime="2026-12-12">2026-12-12</time></div>
+      <div class="text-xs font-bold tracking-wider text-[#0a84ff] uppercase">Troubleshooting Hub · Updated <time datetime="2026-12-25">2026-12-25</time></div>
       <h1 class="display-heading mt-2 text-3xl font-extrabold text-[#1d1d1f] sm:text-4xl">
         HTML to EPUB Troubleshooting: Missing Images, TOC &amp; Cover Fixes
       </h1>
@@ -91,7 +91,7 @@ const structuredData = [
             <strong>Duplicate image basenames across folders:</strong> If Chapter 1 uses <code>ch1/fig.png</code> and Chapter 2 uses <code>ch2/fig.png</code>, ChapterBind assigns distinct manifest names (<code>img-01-fig.png</code>, <code>img-02-fig.png</code>) so neither overwrites the other.
           </li>
           <li>
-            <strong>Unmatched local HTML links:</strong> Links pointing to HTML pages you did not import into the current book are converted to plain text and flagged under <code>BROKEN_INTERNAL_LINK</code> so EPUBCheck reports zero dead link errors.
+            <strong>Unmatched local HTML links:</strong> Links pointing to HTML pages you did not import into the current book are converted to plain text and flagged under <code>BROKEN_INTERNAL_LINK</code> so the book contains no dead internal links.
           </li>
         </ul>
       </section>
@@ -99,7 +99,7 @@ const structuredData = [
       <section class="rounded-2xl border border-black/10 bg-white p-6 sm:p-8">
         <h2 class="text-xl font-bold text-[#1d1d1f]">5. Reader Compatibility Notes</h2>
         <p class="mt-2 text-sm leading-relaxed text-[#515154]">
-          Generated books conform to EPUB 3.0 / 3.3 and are verified with W3C EPUBCheck 5.1.0. Note that some older hardware e-readers with legacy EPUB 2 firmware may ignore advanced HTML5 landmarks while still displaying chapters, images, and the primary Table of Contents; testing a sample chapter on your target device is always recommended. If you need to swap or reframe the cover on an existing EPUB 2 or EPUB 3 file without rebuilding the book text, open the <a href="/epub-cover-changer/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Changer</a>. Cover missing on Kindle specifically? See <a href={GUIDES.kindleCoverNotShowing.href} class="font-semibold text-[#0a84ff] hover:underline">why EPUB covers don’t show on Kindle</a>.
+          Generated books follow the W3C EPUB 3 package structure and are covered by automated structural tests; if you plan to submit a book to a store, validate the final file with W3C EPUBCheck as well. Note that some older hardware e-readers with legacy EPUB 2 firmware may ignore advanced HTML5 landmarks while still displaying chapters, images, and the primary Table of Contents; testing a sample chapter on your target device is always recommended. If you need to swap or reframe the cover on an existing EPUB 2 or EPUB 3 file without rebuilding the book text, open the <a href="/epub-cover-changer/" class="font-semibold text-[#0a84ff] hover:underline">EPUB Cover Changer</a>. Cover missing on Kindle specifically? See <a href={GUIDES.kindleCoverNotShowing.href} class="font-semibold text-[#0a84ff] hover:underline">why EPUB covers don’t show on Kindle</a>.
         </p>
       </section>
     </div>

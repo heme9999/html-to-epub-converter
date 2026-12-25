@@ -33,6 +33,7 @@ import {
   type SupportedLanguage,
 } from '@/lib/epub-engine';
 import {
+  clearAllHandoffData,
   consumeToolHandoffFile,
   saveCoverHandoffEpub,
   saveToolHandoffFile,
@@ -595,6 +596,7 @@ export default function ConverterApp({ focus = 'default' }: { focus?: ConverterF
     clearDraftRestoringFlag();
     setIsRestoringDraft(false);
     void clearPersistedWorkspace();
+    void clearAllHandoffData();
     setDraftSavedAt(null);
     setProject(createEmptyProject());
     setActiveChapterId(null);

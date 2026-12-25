@@ -236,3 +236,38 @@ export async function consumeToolHandoffFile(
     createdAt: raw.createdAt,
   };
 }
+
+/**
+ * Removes every pending cross-tool handoff (sessionStorage copies and the IndexedDB
+ * store), e.g. when the user clicks "Clear All". Leftovers can exist if a tool
+ * opened in a new tab was never visited.
+ */
+export async function clearAllHandoffData(): Promise<void> {
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      const keys: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i += 1) {
+        const key = sessionStorage.key(i);
+        if (key && (key === HANDOFF_LS_KEY || key.startsWith(TOOL_HANDOFF_LS_PREFIX))) keys.push(key);
+      }
+      keys.forEach((key) => sessionStorage.removeItem(key));
+    } catch {
+      // ignore
+    }
+  }
+
+  if (typeof indexedDB !== 'undefined') {
+    try {
+      const db = await openHandoffDb();
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(HANDOFF_STORE, 'readwrite');
+        tx.objectStore(HANDOFF_STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error ?? new Error('Handoff clear error'));
+      });
+      db.close();
+    } catch {
+      // ignore
+    }
+  }
+}

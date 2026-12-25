@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SITE, SITEMAP_EXCLUDE, absoluteUrl } from '@/config/site';
+import { SITEMAP_EXCLUDE, absoluteUrl, routeLastModified } from '@/config/site';
 
 /**
  * Generated at build time from every page file under src/pages, so new pages are
@@ -28,7 +28,7 @@ ${routes
   .map(
     (route) => `  <url>
     <loc>${absoluteUrl(route)}</loc>
-    <lastmod>${SITE.lastUpdated}</lastmod>
+    <lastmod>${routeLastModified(route)}</lastmod>
   </url>`
   )
   .join('\n')}

@@ -5,6 +5,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { SITE_URL } from '../src/config/site-url.mjs';
+import { AD_SLOTS, ADS_SLOTS_ENABLED, ADSENSE_VERIFY_ENABLED, IS_CUSTOM_DOMAIN, adsTxtContent } from '../src/config/ads.mjs';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const NON_INDEXABLE = new Set(['/404/']);
@@ -115,7 +116,7 @@ for (const file of htmlFiles) {
 
     // Static content sanity: page has real body text without JS
     const words = document.querySelector('main')?.textContent.split(/\s+/).filter(Boolean).length ?? 0;
-    if (words < 150) warnings.push(`${route}: only ${words} words of static text`);
+    if (words < 150) fail(`${route}: only ${words} words of static text (min 150)`);
     if (isGuide) {
       const article = document.querySelector('article');
       const proseWords = [article?.querySelector('header'), article?.querySelector('.guide-prose')]
@@ -162,6 +163,53 @@ for (const loc of sitemapLocs) {
   const d = depth.get(r);
   if (d === undefined) fail(`${r}: not reachable from home`);
   else if (d > 2) fail(`${r}: ${d} clicks from home (max 2)`);
+}
+
+// --- AdSense safety & trust pages -------------------------------------------
+const TRUST_PAGES = ['/privacy/', '/terms/', '/about/', '/contact/'];
+const NO_ADS_ROUTES = new Set([...TRUST_PAGES, '/404/']);
+const AD_MARKERS = /adsbygoogle|pagead2\.googlesyndication\.com/;
+const STALE_CLAIMS = [
+  /clears when you refresh/i,
+  /verified (?:against|with) W3C EPUBCheck/i,
+  /funded by ads/i,
+];
+const homeHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+const homeFooter = new JSDOM(homeHtml).window.document.querySelector('footer');
+for (const page of TRUST_PAGES) {
+  if (!canonicals.has(`${SITE_URL}${page}`)) fail(`trust page missing or not indexable: ${page}`);
+  if (!homeFooter?.querySelector(`a[href="${page}"]`)) fail(`trust page not linked from the home footer: ${page}`);
+}
+for (const file of htmlFiles) {
+  const route = routeOf(file);
+  const html = readFileSync(file, 'utf8');
+  const hasAds = AD_MARKERS.test(html);
+  if (hasAds && !ADS_SLOTS_ENABLED) fail(`${route}: ad code present but ads are not enabled for this build`);
+  if (hasAds && NO_ADS_ROUTES.has(route)) fail(`${route}: ad code on a page that must never carry ads`);
+  if (/google-adsense-account/.test(html) && route === '/404/') fail('/404/: google-adsense-account meta on the error page');
+  if (/google-adsense-account/.test(html) && !ADSENSE_VERIFY_ENABLED) fail(`${route}: google-adsense-account meta without AdSense config`);
+  for (const re of STALE_CLAIMS) if (re.test(html)) fail(`${route}: stale/unverifiable claim matches ${re}`);
+}
+const privacyPath = join(DIST, 'privacy', 'index.html');
+const privacyHtml = existsSync(privacyPath) ? readFileSync(privacyPath, 'utf8') : '';
+for (const key of ['chapterbind_workspace_db', 'chapterbind_workspace_fallback_v1', 'chapterbind_cover_handoff_db']) {
+  if (!privacyHtml.includes(key)) fail(`/privacy/: does not disclose browser storage "${key}"`);
+}
+if (ADSENSE_VERIFY_ENABLED && !privacyHtml.includes('policies.google.com/technologies/partner-sites')) {
+  fail('/privacy/: AdSense enabled but the Google advertising disclosure is missing');
+}
+if (ADS_SLOTS_ENABLED) {
+  for (const [name, id] of Object.entries(AD_SLOTS)) if (!id) fail(`ads enabled but slot "${name}" has no PUBLIC_AD_SLOT_* id`);
+}
+const adsTxtPath = join(DIST, 'ads.txt');
+const expectedAdsTxt = adsTxtContent();
+if (existsSync(adsTxtPath)) {
+  const body = readFileSync(adsTxtPath, 'utf8');
+  if (!IS_CUSTOM_DOMAIN) fail('ads.txt must not be published on a pages.dev / localhost origin');
+  if (!/^google\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0$/m.test(body)) fail('ads.txt line is malformed');
+  if (body !== expectedAdsTxt) fail('ads.txt does not match the AdSense config');
+} else if (expectedAdsTxt) {
+  fail('AdSense is configured but dist/ads.txt was not generated');
 }
 
 // Legacy copy in client bundles

@@ -23,7 +23,7 @@ const guide = GUIDES.localVsCloud;
     <li>Both files stay there until a cleanup job deletes them — after an hour, a day, or “eventually”, depending on the service.</li>
   </ol>
   <p>
-    Each of those steps can be perfectly well run. The issue is that you can’t verify any of it. You are trusting the operator’s retention policy, their security, any third-party storage or analytics they use, and whoever they might be required to share data with. Many free converters are funded by ads and don’t publish a meaningful privacy policy at all.
+    Each of those steps can be perfectly well run. The issue is that you can’t verify any of it. You are trusting the operator’s retention policy, their security, any third-party storage or analytics they use, and whoever they might be required to share data with. Many free cloud converters don’t say how long uploaded files are kept, who can access the storage, or when backups are purged.
   </p>
 
   <h2>Who Should Care</h2>
@@ -50,7 +50,7 @@ const guide = GUIDES.localVsCloud;
     <li>Open the converter page and press <code>F12</code> (or <code>Cmd+Option+I</code> on Mac) to open developer tools.</li>
     <li>Go to the <strong>Network</strong> tab and clear it.</li>
     <li>Load your file and run the conversion.</li>
-    <li>Look for requests with a large size or a <code>POST</code> method. A local tool shows none; an upload tool shows your file going out.</li>
+    <li>Look for an upload that carries your file — typically a <code>POST</code> request whose size roughly matches your document. A browser-local tool sends no such request (you may still see small requests for page assets or, on ad-supported sites, ads, none of which contain your file); an upload tool shows your file going out.</li>
   </ol>
   <h3>Check 2: Go offline</h3>
   <ol>
